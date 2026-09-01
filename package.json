@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "cd \"Brand Adda - Frontend\" && npm run build",
-    "start": "cd \"Brand Adda - Backend\" && npm start"
+    "build": "cd 'Brand Adda - Frontend' && npm run build",
+    "start": "cd 'Brand Adda - Backend' && npm start"
   }
 }

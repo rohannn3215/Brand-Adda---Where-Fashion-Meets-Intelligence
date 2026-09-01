@@ -1,5 +1,5 @@
 {
-  "buildCommand": "cd \"Brand Adda - Frontend\" && npm run build",
+  "buildCommand": "cd 'Brand Adda - Frontend' && npm run build",
   "outputDirectory": "Brand Adda - Frontend/dist",
   "framework": "vite",
   "rewrites": [
