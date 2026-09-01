@@ -1,0 +1,9 @@
+{
+  "name": "brand-adda-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "npm run build --prefix \"Brand Adda - Frontend\"",
+    "start": "npm start --prefix \"Brand Adda - Backend\""
+  }
+}
