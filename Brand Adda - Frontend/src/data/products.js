@@ -1,11 +1,11 @@
 export const PRODUCTS = [
-  // 👕 OVERSIZED T-SHIRTS CATEGORY (4 Items)
+  // 👕 1. T-SHIRTS CATEGORY (6 Items)
   {
     id: "p1",
     _id: "p1",
     name: "Japanese Typo Oversized Tee",
     slug: "japanese-typo-oversized-tee",
-    category: "Oversized T-Shirts",
+    category: "T-Shirts",
     price: 799,
     originalPrice: 1499,
     rating: 4.8,
@@ -25,6 +25,7 @@ export const PRODUCTS = [
     sizes: ["S", "M", "L", "XL"],
     fit: "Oversized Drop Shoulder",
     description: "Heavyweight 240 GSM combed cotton featuring custom Japanese kanji streetwear typography.",
+    stockCount: 45,
     virtualTryOn: { enabled: true, garmentType: "T-shirts" }
   },
   {
@@ -32,7 +33,7 @@ export const PRODUCTS = [
     _id: "p2",
     name: "Vintage Charcoal Acid Wash Heavy Tee",
     slug: "vintage-charcoal-acid-wash-heavy-tee",
-    category: "Oversized T-Shirts",
+    category: "T-Shirts",
     price: 899,
     originalPrice: 1599,
     rating: 4.9,
@@ -50,7 +51,8 @@ export const PRODUCTS = [
     ],
     sizes: ["S", "M", "L", "XL"],
     fit: "Boxy Street Fit",
-    description: "Custom garment dyed vintage wash tee with reinforced collar and relaxed silhouette.",
+    description: "Custom garment dyed vintage acid wash tee with reinforced collar and relaxed silhouette.",
+    stockCount: 30,
     virtualTryOn: { enabled: true, garmentType: "T-shirts" }
   },
   {
@@ -58,18 +60,18 @@ export const PRODUCTS = [
     _id: "p3",
     name: "Anime Cipher Heavyweight Oversized Tee",
     slug: "anime-cipher-heavyweight-oversized-tee",
-    category: "Oversized T-Shirts",
+    category: "T-Shirts",
     price: 849,
     originalPrice: 1499,
     rating: 4.7,
     reviewsCount: 29,
     badge: "Limited Drop",
     discount: "43% OFF",
-    image: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=800&auto=format&fit=crop",
-    secondaryImage: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=800&auto=format&fit=crop",
+    image: "/images/graphic_polo_flatlay.png",
+    secondaryImage: "/images/shirt_1_primary_1788269664711.png",
     images: [
-      "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=800&auto=format&fit=crop"
+      "/images/graphic_polo_flatlay.png",
+      "/images/shirt_1_primary_1788269664711.png"
     ],
     colors: [
       { name: "Onyx Black", hex: "#0A0A0A" }
@@ -77,6 +79,7 @@ export const PRODUCTS = [
     sizes: ["M", "L", "XL"],
     fit: "Loose Boxy Fit",
     description: "Heavy 260 GSM single jersey cotton with anime cyber graphic rear print.",
+    stockCount: 25,
     virtualTryOn: { enabled: true, garmentType: "T-shirts" }
   },
   {
@@ -84,41 +87,96 @@ export const PRODUCTS = [
     _id: "p4",
     name: "Tokyo Cyberpunk Graphic Drop Tee",
     slug: "tokyo-cyberpunk-graphic-drop-tee",
-    category: "Oversized T-Shirts",
+    category: "T-Shirts",
     price: 799,
     originalPrice: 1399,
     rating: 4.8,
     reviewsCount: 31,
     badge: "Streetwear Icon",
     discount: "42% OFF",
-    image: "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?q=80&w=800&auto=format&fit=crop",
-    secondaryImage: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?q=80&w=800&auto=format&fit=crop",
+    image: "/images/shirt_2_secondary_1788269723492.png",
+    secondaryImage: "/images/shirt_2_primary_1788269705283.png",
     images: [
-      "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?q=80&w=800&auto=format&fit=crop"
+      "/images/shirt_2_secondary_1788269723492.png",
+      "/images/shirt_2_primary_1788269705283.png"
     ],
     colors: [
-      { name: "Washed Slate", hex: "#4A5568" }
+      { name: "Off White", hex: "#F8F9FA" }
     ],
     sizes: ["S", "M", "L", "XL"],
-    fit: "Oversized Street Fit",
+    fit: "Relaxed Streetwear",
     description: "Raw cut hemline and cyber neon graphic back panel for maximum urban impact.",
+    stockCount: 40,
     virtualTryOn: { enabled: true, garmentType: "T-shirts" }
   },
-
-  // 👔 SHIRTS CATEGORY (4 Items)
   {
     id: "p5",
     _id: "p5",
+    name: "Urban Paradox Studio White Tee",
+    slug: "urban-paradox-studio-white-tee",
+    category: "T-Shirts",
+    price: 899,
+    originalPrice: 1599,
+    rating: 4.9,
+    reviewsCount: 54,
+    badge: "Studio Edition",
+    discount: "44% OFF",
+    image: "/images/tee_urban_paradox.jpg",
+    secondaryImage: "/images/shirt_1_primary_1788269664711.png",
+    images: [
+      "/images/tee_urban_paradox.jpg",
+      "/images/shirt_1_primary_1788269664711.png"
+    ],
+    colors: [
+      { name: "Chalk White", hex: "#FFFFFF" }
+    ],
+    sizes: ["S", "M", "L", "XL"],
+    fit: "Boxy Studio Cut",
+    description: "Clean studio white heavyweight 240 GSM cotton tee with architectural typography print.",
+    stockCount: 35,
+    virtualTryOn: { enabled: true, garmentType: "T-shirts" }
+  },
+  {
+    id: "p6",
+    _id: "p6",
+    name: "Raw Chalk Japanese Drop-Shoulder Tee",
+    slug: "raw-chalk-japanese-drop-shoulder-tee",
+    category: "T-Shirts",
+    price: 849,
+    originalPrice: 1499,
+    rating: 4.8,
+    reviewsCount: 33,
+    badge: "Minimal Drop",
+    discount: "43% OFF",
+    image: "/images/shirt_1_secondary_1788269686561.png",
+    secondaryImage: "/images/tee_urban_paradox.jpg",
+    images: [
+      "/images/shirt_1_secondary_1788269686561.png",
+      "/images/tee_urban_paradox.jpg"
+    ],
+    colors: [
+      { name: "Raw Ecru", hex: "#F4F1EA" }
+    ],
+    sizes: ["S", "M", "L", "XL"],
+    fit: "Oversized Drop Shoulder",
+    description: "Minimalist drop-shoulder tee with high density kanji print and wide reinforced crew neckline.",
+    stockCount: 28,
+    virtualTryOn: { enabled: true, garmentType: "T-shirts" }
+  },
+
+  // 👔 2. SHIRTS CATEGORY (6 Items)
+  {
+    id: "p7",
+    _id: "p7",
     name: "Cuban Collar Olive Linen Resort Shirt",
     slug: "cuban-collar-olive-linen-resort-shirt",
     category: "Shirts",
-    price: 999,
-    originalPrice: 1799,
-    rating: 4.7,
-    reviewsCount: 29,
-    badge: "Summer Linen",
-    discount: "44% OFF",
+    price: 1199,
+    originalPrice: 1999,
+    rating: 4.9,
+    reviewsCount: 52,
+    badge: "Trending Resort",
+    discount: "40% OFF",
     image: "/images/shirt_3_primary_1788269743274.png",
     secondaryImage: "/images/shirt_3_secondary_1788269762352.png",
     images: [
@@ -126,16 +184,18 @@ export const PRODUCTS = [
       "/images/shirt_3_secondary_1788269762352.png"
     ],
     colors: [
-      { name: "Olive Green", hex: "#4B5320" }
+      { name: "Olive Green", hex: "#556B2F" },
+      { name: "Sand Ecru", hex: "#D8C7B0" }
     ],
     sizes: ["S", "M", "L", "XL"],
-    fit: "Relaxed Resort Fit",
-    description: "Breathable pure linen blend casual short-sleeve shirt with vintage camp collar.",
+    fit: "Boxy Relaxed Resort",
+    description: "Breathable pure linen-cotton blend with notch lapel Cuban collar, ideal for casual layering.",
+    stockCount: 35,
     virtualTryOn: { enabled: true, garmentType: "Shirts" }
   },
   {
-    id: "p6",
-    _id: "p6",
+    id: "p8",
+    _id: "p8",
     name: "Pastel Gingham Cotton Check Shirt",
     slug: "pastel-gingham-cotton-check-shirt",
     category: "Shirts",
@@ -157,11 +217,12 @@ export const PRODUCTS = [
     sizes: ["S", "M", "L", "XL"],
     fit: "Modern Regular Fit",
     description: "100% combed cotton yarn-dyed check shirt crafted for all-day breathability and clean look.",
+    stockCount: 30,
     virtualTryOn: { enabled: true, garmentType: "Shirts" }
   },
   {
-    id: "p7",
-    _id: "p7",
+    id: "p9",
+    _id: "p9",
     name: "Monochrome Shadow Stripe Oxford Shirt",
     slug: "monochrome-shadow-stripe-oxford-shirt",
     category: "Shirts",
@@ -183,11 +244,12 @@ export const PRODUCTS = [
     sizes: ["M", "L", "XL"],
     fit: "Relaxed Fit",
     description: "Premium heavy oxford cotton shirt featuring subtle vertical shadow stripes.",
+    stockCount: 26,
     virtualTryOn: { enabled: true, garmentType: "Shirts" }
   },
   {
-    id: "p8",
-    _id: "p8",
+    id: "p10",
+    _id: "p10",
     name: "Vintage Madras Plaid Flannel Shirt",
     slug: "vintage-madras-plaid-flannel-shirt",
     category: "Shirts",
@@ -198,10 +260,10 @@ export const PRODUCTS = [
     badge: "Flannel Classic",
     discount: "44% OFF",
     image: "/images/madras_plaid_shirts.png",
-    secondaryImage: "/images/baggy_jeans_flannel.png",
+    secondaryImage: "/images/shirt_4_primary_1788269780765.png",
     images: [
       "/images/madras_plaid_shirts.png",
-      "/images/baggy_jeans_flannel.png"
+      "/images/shirt_4_primary_1788269780765.png"
     ],
     colors: [
       { name: "Multicolor Plaid", hex: "#C0392B" }
@@ -209,16 +271,71 @@ export const PRODUCTS = [
     sizes: ["S", "M", "L", "XL"],
     fit: "Regular Overshirt Fit",
     description: "Brushed cotton heavy flannel shirt designed to be worn standalone or layered.",
+    stockCount: 22,
+    virtualTryOn: { enabled: true, garmentType: "Shirts" }
+  },
+  {
+    id: "p11",
+    _id: "p11",
+    name: "Classic Solid Oxford Cotton Shirt",
+    slug: "classic-solid-oxford-cotton-shirt",
+    category: "Shirts",
+    price: 1049,
+    originalPrice: 1799,
+    rating: 4.8,
+    reviewsCount: 40,
+    badge: "Wardrobe Essential",
+    discount: "42% OFF",
+    image: "/images/solid_shirts_stack.png",
+    secondaryImage: "/images/shirt_3_primary_1788269743274.png",
+    images: [
+      "/images/solid_shirts_stack.png",
+      "/images/shirt_3_primary_1788269743274.png"
+    ],
+    colors: [
+      { name: "Crisp Oxford Blue", hex: "#3A75C4" }
+    ],
+    sizes: ["S", "M", "L", "XL"],
+    fit: "Modern Tailored Fit",
+    description: "Tailored smart-casual button-down in heavyweight woven cotton with buttoned point collar.",
+    stockCount: 32,
+    virtualTryOn: { enabled: true, garmentType: "Shirts" }
+  },
+  {
+    id: "p12",
+    _id: "p12",
+    name: "Retro Boxy Camp Collar Bowling Shirt",
+    slug: "retro-boxy-camp-collar-bowling-shirt",
+    category: "Shirts",
+    price: 1099,
+    originalPrice: 1899,
+    rating: 4.7,
+    reviewsCount: 34,
+    badge: "Retro Cut",
+    discount: "42% OFF",
+    image: "/images/shirt_4_secondary_1788269800013.png",
+    secondaryImage: "/images/pastel_plaid_flatlay.png",
+    images: [
+      "/images/shirt_4_secondary_1788269800013.png",
+      "/images/pastel_plaid_flatlay.png"
+    ],
+    colors: [
+      { name: "Monochrome Bowling", hex: "#222222" }
+    ],
+    sizes: ["M", "L", "XL"],
+    fit: "Boxy Camp Collar",
+    description: "Draped twill fabric bowling shirt with retro colorblocking and relaxed drop shoulders.",
+    stockCount: 20,
     virtualTryOn: { enabled: true, garmentType: "Shirts" }
   },
 
-  // 👖 JEANS CATEGORY (4 Items)
+  // 👖 3. PANTS CATEGORY (6 Items)
   {
-    id: "p9",
-    _id: "p9",
+    id: "p13",
+    _id: "p13",
     name: "Light Wash Baggy Wide-Leg Denim",
     slug: "light-wash-baggy-wide-leg-denim",
-    category: "Jeans",
+    category: "Pants",
     price: 1499,
     originalPrice: 2499,
     rating: 4.9,
@@ -236,15 +353,16 @@ export const PRODUCTS = [
     ],
     sizes: ["30", "32", "34", "36"],
     fit: "Extra Wide Baggy Fit",
-    description: "Heavyweight 14oz rigid denim cut with high waist and voluminous wide leg silhouette.",
+    description: "Heavyweight 14oz rigid denim cut with high waist and voluminous wide leg skater silhouette.",
+    stockCount: 35,
     virtualTryOn: { enabled: true, garmentType: "Jeans" }
   },
   {
-    id: "p10",
-    _id: "p10",
+    id: "p14",
+    _id: "p14",
     name: "Obsidian Acid Wash Skate Denim",
     slug: "obsidian-acid-wash-skate-denim",
-    category: "Jeans",
+    category: "Pants",
     price: 1599,
     originalPrice: 2699,
     rating: 4.8,
@@ -262,26 +380,27 @@ export const PRODUCTS = [
     ],
     sizes: ["30", "32", "34", "36"],
     fit: "Loose Skate Fit",
-    description: "90s inspired acid washed dark denim featuring relaxed thigh room and subtle leg stack.",
+    description: "90s inspired acid washed dark denim featuring relaxed thigh room and subtle ankle stack.",
+    stockCount: 28,
     virtualTryOn: { enabled: true, garmentType: "Jeans" }
   },
   {
-    id: "p11",
-    _id: "p11",
+    id: "p15",
+    _id: "p15",
     name: "Raw Hem Carpenter Baggy Denim",
     slug: "raw-hem-carpenter-baggy-denim",
-    category: "Jeans",
+    category: "Pants",
     price: 1699,
     originalPrice: 2799,
     rating: 4.9,
     reviewsCount: 39,
     badge: "Carpenter Detail",
     discount: "39% OFF",
-    image: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=800&auto=format&fit=crop",
-    secondaryImage: "https://images.unsplash.com/photo-1582552938357-32b906df40cb?q=80&w=800&auto=format&fit=crop",
+    image: "/images/jeans_3_primary_1788270097793.png",
+    secondaryImage: "/images/jeans_2_secondary_1788269880248.png",
     images: [
-      "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1582552938357-32b906df40cb?q=80&w=800&auto=format&fit=crop"
+      "/images/jeans_3_primary_1788270097793.png",
+      "/images/jeans_2_secondary_1788269880248.png"
     ],
     colors: [
       { name: "Vintage Indigo", hex: "#1A3A5C" }
@@ -289,25 +408,26 @@ export const PRODUCTS = [
     sizes: ["30", "32", "34", "36"],
     fit: "Straight Carpenter Baggy",
     description: "Authentic hammer loop and dual utility side pockets with heavy contrast stitching.",
+    stockCount: 24,
     virtualTryOn: { enabled: true, garmentType: "Jeans" }
   },
   {
-    id: "p12",
-    _id: "p12",
+    id: "p16",
+    _id: "p16",
     name: "Vintage Washed Indigo Baggy Denim",
     slug: "vintage-washed-indigo-baggy-denim",
-    category: "Jeans",
+    category: "Pants",
     price: 1549,
     originalPrice: 2599,
     rating: 4.8,
     reviewsCount: 52,
     badge: "Heritage Wash",
     discount: "40% OFF",
-    image: "https://images.unsplash.com/photo-1582552938357-32b906df40cb?q=80&w=800&auto=format&fit=crop",
-    secondaryImage: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=800&auto=format&fit=crop",
+    image: "/images/baggy_jeans_flannel.png",
+    secondaryImage: "/images/jeans_1_primary_1788269824857.png",
     images: [
-      "https://images.unsplash.com/photo-1582552938357-32b906df40cb?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=800&auto=format&fit=crop"
+      "/images/baggy_jeans_flannel.png",
+      "/images/jeans_1_primary_1788269824857.png"
     ],
     colors: [
       { name: "Mid-Wash Indigo", hex: "#2B4C7E" }
@@ -315,112 +435,61 @@ export const PRODUCTS = [
     sizes: ["30", "32", "34", "36"],
     fit: "Relaxed Wide Leg",
     description: "Deep indigo vintage wash denim crafted from 100% cotton with classic 5-pocket styling.",
+    stockCount: 30,
     virtualTryOn: { enabled: true, garmentType: "Jeans" }
   },
-
-  // 📦 CARGO PANTS CATEGORY (4 Items)
   {
-    id: "p13",
-    _id: "p13",
-    name: "Tactical Multi-Pocket Utility Cargo Pants",
-    slug: "tactical-multi-pocket-utility-cargo-pants",
-    category: "Cargo Pants",
-    price: 1299,
-    originalPrice: 2199,
-    rating: 4.9,
-    reviewsCount: 83,
-    badge: "6-Pocket Utility",
-    discount: "41% OFF",
-    image: "/images/jeans_3_primary_1788270097793.png",
-    secondaryImage: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?q=80&w=800&auto=format&fit=crop",
-    images: [
-      "/images/jeans_3_primary_1788270097793.png",
-      "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?q=80&w=800&auto=format&fit=crop"
-    ],
-    colors: [
-      { name: "Tactical Olive", hex: "#3B4D3C" }
-    ],
-    sizes: ["30", "32", "34", "36"],
-    fit: "Relaxed Cargo Fit",
-    description: "Durable ripstop cotton cargo pants with 6 functional flap pockets and adjustable ankle cuffs.",
-    virtualTryOn: { enabled: true, garmentType: "Cargo Pants" }
-  },
-  {
-    id: "p14",
-    _id: "p14",
-    name: "Desert Sand Parachute Cargo Pants",
-    slug: "desert-sand-parachute-cargo-pants",
-    category: "Cargo Pants",
+    id: "p17",
+    _id: "p17",
+    name: "Tactical Multi-Pocket Ripstop Cargo Pants",
+    slug: "tactical-multi-pocket-ripstop-cargo-pants",
+    category: "Pants",
     price: 1399,
     originalPrice: 2299,
-    rating: 4.8,
-    reviewsCount: 29,
-    badge: "Parachute Fit",
-    discount: "39% OFF",
-    image: "https://images.unsplash.com/photo-1517445312882-bc9910d016b7?q=80&w=800&auto=format&fit=crop",
-    secondaryImage: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?q=80&w=800&auto=format&fit=crop",
-    images: [
-      "https://images.unsplash.com/photo-1517445312882-bc9910d016b7?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?q=80&w=800&auto=format&fit=crop"
-    ],
-    colors: [
-      { name: "Desert Sand", hex: "#D2B48C" }
-    ],
-    sizes: ["30", "32", "34", "36"],
-    fit: "Wide Parachute Fit",
-    description: "Ultra lightweight tech fabric with elasticated drawstring waist and knee pleats.",
-    virtualTryOn: { enabled: true, garmentType: "Cargo Pants" }
-  },
-  {
-    id: "p15",
-    _id: "p15",
-    name: "Stealth Black Heavyweight Cargo Pants",
-    slug: "stealth-black-heavyweight-cargo-pants",
-    category: "Cargo Pants",
-    price: 1349,
-    originalPrice: 2299,
     rating: 4.9,
-    reviewsCount: 64,
-    badge: "Stealth Black",
-    discount: "41% OFF",
-    image: "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?q=80&w=800&auto=format&fit=crop",
-    secondaryImage: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?q=80&w=800&auto=format&fit=crop",
+    reviewsCount: 48,
+    badge: "Modular Utility",
+    discount: "39% OFF",
+    image: "/images/pants_tactical_cargo.jpg",
+    secondaryImage: "/images/pants_black_baggy.jpg",
     images: [
-      "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?q=80&w=800&auto=format&fit=crop"
+      "/images/pants_tactical_cargo.jpg",
+      "/images/pants_black_baggy.jpg"
     ],
     colors: [
-      { name: "Stealth Black", hex: "#111111" }
+      { name: "Olive & Stealth Black", hex: "#4B5320" }
     ],
     sizes: ["30", "32", "34", "36"],
-    fit: "Relaxed Tapered Cargo",
-    description: "Heavy twill cotton with reinforced knee panels and matte black hardware.",
-    virtualTryOn: { enabled: true, garmentType: "Cargo Pants" }
+    fit: "Relaxed Tactical Cargo",
+    description: "Durable military ripstop cotton cargo pants with 6 functional flap pockets and modular buckle straps.",
+    stockCount: 32,
+    virtualTryOn: { enabled: true, garmentType: "Jeans" }
   },
   {
-    id: "p16",
-    _id: "p16",
-    name: "Ripstop Olive Streetwear Cargos",
-    slug: "ripstop-olive-streetwear-cargos",
-    category: "Cargo Pants",
-    price: 1249,
-    originalPrice: 2099,
-    rating: 4.7,
-    reviewsCount: 41,
-    badge: "Ripstop Cotton",
+    id: "p18",
+    _id: "p18",
+    name: "Obsidian Washed Baggy Tech Trousers",
+    slug: "obsidian-washed-baggy-tech-trousers",
+    category: "Pants",
+    price: 1449,
+    originalPrice: 2399,
+    rating: 4.8,
+    reviewsCount: 37,
+    badge: "Street Essential",
     discount: "40% OFF",
-    image: "https://images.unsplash.com/photo-1548883354-7622d03aca27?q=80&w=800&auto=format&fit=crop",
-    secondaryImage: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?q=80&w=800&auto=format&fit=crop",
+    image: "/images/pants_black_baggy.jpg",
+    secondaryImage: "/images/pants_tactical_cargo.jpg",
     images: [
-      "https://images.unsplash.com/photo-1548883354-7622d03aca27?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?q=80&w=800&auto=format&fit=crop"
+      "/images/pants_black_baggy.jpg",
+      "/images/pants_tactical_cargo.jpg"
     ],
     colors: [
-      { name: "Field Olive", hex: "#556B2F" }
+      { name: "Washed Obsidian", hex: "#18181B" }
     ],
     sizes: ["30", "32", "34", "36"],
-    fit: "Straight Relaxed Fit",
-    description: "High density ripstop fabric with deep cargo pockets and casual street drape.",
-    virtualTryOn: { enabled: true, garmentType: "Cargo Pants" }
+    fit: "Wide-Leg Parachute",
+    description: "Wide-leg relaxed streetwear trousers in washed obsidian cotton with cargo buckle details and drawstring waist.",
+    stockCount: 26,
+    virtualTryOn: { enabled: true, garmentType: "Jeans" }
   }
 ];

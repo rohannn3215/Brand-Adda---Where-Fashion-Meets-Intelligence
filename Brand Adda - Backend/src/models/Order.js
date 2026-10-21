@@ -1,60 +1,83 @@
 const mongoose = require('mongoose');
 
 const orderItemSchema = new mongoose.Schema({
-  product: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Product',
-    required: true
-  },
+  productId: { type: String, required: true },
   name: { type: String, required: true },
   price: { type: Number, required: true },
   quantity: { type: Number, required: true, min: 1 },
-  size: { type: String, required: true },
-  color: { type: String, required: true },
-  image: { type: String, required: true }
+  size: { type: String, default: 'L' },
+  color: { type: String, default: 'Standard' },
+  image: { type: String, default: '' }
+}, { _id: false });
+
+const timelineSchema = new mongoose.Schema({
+  status: { type: String, required: true },
+  timestamp: { type: Date, default: Date.now },
+  note: { type: String, default: '' }
 }, { _id: false });
 
 const orderSchema = new mongoose.Schema({
+  orderNumber: {
+    type: String,
+    required: true,
+    unique: true
+  },
   user: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-    required: true
+    default: null
   },
-  items: [orderItemSchema],
+  customerName: {
+    type: String,
+    required: [true, 'Customer name is required']
+  },
+  customerEmail: {
+    type: String,
+    required: [true, 'Customer email is required']
+  },
+  customerPhone: {
+    type: String,
+    required: [true, 'Phone number is required']                     
+  },
   shippingAddress: {
-    name: { type: String, required: true },
-    phone: { type: String, required: true },
     street: { type: String, required: true },
     city: { type: String, required: true },
-    state: { type: String, required: true },
-    pincode: { type: String, required: true },
-    country: { type: String, default: 'India' }
+    state: { type: String, default: 'Maharashtra' },
+    pincode: { type: String, required: true }
   },
-  subtotal: { type: Number, required: true },
-  discount: { type: Number, default: 0 },
-  shippingFee: { type: Number, default: 0 },
-  totalAmount: { type: Number, required: true },
-  coupon: { type: String, default: '' },
-  paymentStatus: {
-    type: String,
-    enum: ['pending', 'paid', 'failed', 'refunded'],
-    default: 'pending'
+  items: [orderItemSchema],
+  subtotal: {
+    type: Number,
+    required: true
+  },
+  shippingFee: {
+    type: Number,
+    default: 0
+  },
+  discount: {
+    type: Number,
+    default: 0
+  },
+  totalAmount: {
+    type: Number,
+    required: true
   },
   paymentMethod: {
     type: String,
-    enum: ['razorpay', 'cod'],
-    default: 'razorpay'
+    enum: ['cod', 'card', 'upi', 'netbanking'],
+    default: 'cod'
   },
-  paymentId: { type: String, default: '' },
-  razorpayOrderId: { type: String, default: '' },
+  paymentStatus: {
+    type: String,
+    enum: ['pending', 'completed', 'failed', 'refunded'],
+    default: 'completed'
+  },
   orderStatus: {
     type: String,
-    enum: ['pending', 'confirmed', 'packed', 'shipped', 'out_for_delivery', 'delivered', 'cancelled', 'returned'],
-    default: 'pending'
+    enum: ['Placed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'],
+    default: 'Placed'
   },
-  trackingNumber: { type: String, default: '' },
-  deliveredAt: { type: Date },
-  cancelledAt: { type: Date }
+  timeline: [timelineSchema]
 }, {
   timestamps: true
 });

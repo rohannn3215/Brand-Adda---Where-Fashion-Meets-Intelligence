@@ -3,101 +3,123 @@
 @tailwind utilities;
 
 @layer base {
-  body {
-    background-color: #F8F9FC;
-    color: #0D0E12;
-    font-family: 'Plus Jakarta Sans', sans-serif;
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #000000 !important;
+    color: #F3F4F6;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Plus Jakarta Sans', 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+  }
+
+  /* Universal snappy, smooth interaction for all buttons & links */
+  button, a {
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  button:active, a:active {
+    transform: scale(0.97);
   }
 }
 
-/* Custom Glassmorphism Utility Classes */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.03), inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+/* Apple-style curved canvas with continuous border curvature */
+.apple-curved-canvas {
+  background-color: #07080b;
+  border: 1.5px solid #27272A;
+  border-radius: 28px;
+  box-shadow: 
+    0 1px 3px 0 rgba(0, 0, 0, 0.4),
+    0 15px 35px -10px rgba(0, 0, 0, 0.6),
+    0 30px 60px -15px rgba(0, 0, 0, 0.8);
+  -webkit-corner-smoothing: smooth;
+  corner-smoothing: continuous;
+  overflow: hidden;
 }
 
-.glass-card {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03), inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+@media (min-width: 640px) {
+  .apple-curved-canvas {
+    border-radius: 36px;
+  }
 }
 
-.glass-card:hover {
-  background: rgba(255, 255, 255, 0.88);
-  border-color: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 1);
+@media (min-width: 1024px) {
+  .apple-curved-canvas {
+    border-radius: 42px;
+  }
 }
 
-.glass-input {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(229, 231, 235, 0.8);
-  transition: all 0.3s ease;
+/* Snappy, Smooth Crossfade & Transition Keyframes */
+@keyframes crossFade {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.glass-input:focus {
-  background: rgba(255, 255, 255, 0.95);
-  border-color: rgba(17, 17, 17, 0.8);
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+@keyframes fadeInScale {
+  0% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
-.glass-pill {
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+@keyframes pageCrossFade {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* Glow effects */
-.ambient-glow-cyan {
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, rgba(248, 249, 252, 0) 70%);
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
 
-.ambient-glow-purple {
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, rgba(248, 249, 252, 0) 70%);
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.04);
+  }
 }
 
-.ambient-glow-blue {
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(248, 249, 252, 0) 70%);
+.animate-crossFade {
+  animation: crossFade 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #F8F9FC;
-}
-::-webkit-scrollbar-thumb {
-  background: #D1D5DB;
-  border-radius: 9999px;
-  border: 2px solid #F8F9FC;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #9CA3AF;
+.animate-fadeInScale {
+  animation: fadeInScale 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Text Shimmer Effect */
-.text-shimmer {
-  background: linear-gradient(90deg, #111111 0%, #6B7280 50%, #111111 100%);
-  background-size: 200% auto;
-  color: transparent;
-  -webkit-background-clip: text;
-  animation: shimmer 4s linear infinite;
+.animate-pageCrossFade {
+  animation: pageCrossFade 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Hide scrollbar for clean horizontal scrolls */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+.animate-floatGentle {
+  animation: floatGentle 4s ease-in-out infinite;
 }
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+
+.animate-pulseGlow {
+  animation: pulseGlow 3s ease-in-out infinite;
 }

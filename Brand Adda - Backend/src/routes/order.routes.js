@@ -1,18 +1,21 @@
 const express = require('express');
 const router = express.Router();
-const orderController = require('../controllers/order.controller');
-const { requireAuth } = require('../middleware/auth.middleware');
-const { requireAdmin } = require('../middleware/admin.middleware');
-const { validateRequest } = require('../middleware/validation.middleware');
-const { orderSchema } = require('../validators/order.validator');
+const {
+  createOrder,
+  getMyOrders,
+  getAllOrders,
+  updateOrderStatus
+} = require('../controllers/order.controller');
+const { protect, adminOnly, optionalAuth } = require('../middleware/auth.middleware');
 
-router.use(requireAuth);
-router.post('/', validateRequest(orderSchema), orderController.createOrder);
-router.get('/', orderController.getOrders);
-router.get('/:id', orderController.getOrderById);
-router.patch('/:id/cancel', orderController.cancelOrder);
+// Public / Authenticated Order placement
+router.post('/', optionalAuth, createOrder);
 
-// Admin status update
-router.patch('/admin/:id/status', requireAdmin, orderController.updateOrderStatus);
+// User's own orders
+router.get('/my-orders', protect, getMyOrders);
+
+// Admin Order Management
+router.get('/', protect, adminOnly, getAllOrders);
+router.put('/:id/status', protect, adminOnly, updateOrderStatus);
 
 module.exports = router;

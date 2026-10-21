@@ -1,152 +1,104 @@
 const mongoose = require('mongoose');
 
-const variantSchema = new mongoose.Schema({
-  color: { type: String, required: true },
-  size: { type: String, required: true },
-  stock: { type: Number, required: true, default: 0 }
-}, { _id: false });
-
 const colorSchema = new mongoose.Schema({
   name: { type: String, required: true },
-  hex: { type: String, default: '#000000' }
+  hex: { type: String, required: true }
 }, { _id: false });
 
 const productSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: [true, 'Product name is required'],
+    required: [true, 'Please provide product name'],
     trim: true
   },
   slug: {
     type: String,
-    required: true,
-    unique: true,
-    lowercase: true,
-    trim: true
-  },
-  description: {
-    type: String,
-    required: [true, 'Product description is required']
+    trim: true,
+    index: true
   },
   category: {
     type: String,
-    required: [true, 'Category is required'],
+    required: [true, 'Please specify category'],
+    enum: ['T-Shirts', 'Oversized T-Shirts', 'Shirts', 'Pants', 'Jeans', 'Cargo Pants', 'Accessories'],
     index: true
   },
   price: {
     type: Number,
-    required: [true, 'Price is required'],
-    min: 0
+    required: [true, 'Please specify price'],
+    min: [0, 'Price must be positive']
   },
-  compareAtPrice: {
+  originalPrice: {
     type: Number,
-    default: 0
+    default: function() {
+      return Math.round(this.price * 1.5);
+    }
   },
-  discountPercentage: {
+  rating: {
     type: Number,
-    default: 0
+    default: 4.8,
+    min: 1,
+    max: 5
+  },
+  reviewsCount: {
+    type: Number,
+    default: 24
+  },
+  badge: {
+    type: String,
+    default: 'New Drop'
+  },
+  discount: {
+    type: String,
+    default: ''
+  },
+  image: {
+    type: String,
+    required: [true, 'Primary image is required']
+  },
+  secondaryImage: {
+    type: String,
+    default: ''
   },
   images: [{
-    type: String,
-    required: true
+    type: String
   }],
   colors: [colorSchema],
   sizes: [{
     type: String,
-    required: true
+    enum: ['XS', 'S', 'M', 'L', 'XL', 'XXL', '28', '30', '32', '34', '36', 'Free Size']
   }],
-  variants: [variantSchema],
-  tags: [{
-    type: String,
-    index: true
-  }],
-  material: {
-    type: String,
-    default: '100% Combed Cotton'
-  },
   fit: {
     type: String,
-    default: 'Regular Fit'
+    default: 'Oversized Street Fit'
   },
-  occasion: [{
+  description: {
     type: String,
-    index: true
-  }],
-  gender: {
-    type: String,
-    enum: ['men', 'women', 'unisex'],
-    default: 'unisex'
+    required: [true, 'Please provide product description']
   },
-  stock: {
+  stockCount: {
     type: Number,
-    required: true,
-    default: 10
+    default: 40,
+    min: 0
   },
-  rating: {
-    type: Number,
-    default: 4.5,
-    min: 0,
-    max: 5
-  },
-  reviewCount: {
-    type: Number,
-    default: 0
-  },
-  isFeatured: {
-    type: Boolean,
-    default: false
-  },
-  isNewArrival: {
-    type: Boolean,
-    default: true
-  },
-  isBestSeller: {
-    type: Boolean,
-    default: false
-  },
-  isActive: {
+  inStock: {
     type: Boolean,
     default: true
   },
   virtualTryOn: {
-    enabled: { type: Boolean, default: false },
-    garmentImage: { type: String, default: '' },
-    transparentGarmentImage: { type: String, default: '' },
-    garmentType: { type: String, default: 'T-shirts' },
-    anchorPoints: {
-      leftShoulder: { type: Number, default: 0.35 },
-      rightShoulder: { type: Number, default: 0.65 },
-      leftHip: { type: Number, default: 0.40 },
-      rightHip: { type: Number, default: 0.60 }
-    }
-  },
-  sizeChart: {
-    S: { chest: { type: Number, default: 36 }, length: { type: Number, default: 27 } },
-    M: { chest: { type: Number, default: 38 }, length: { type: Number, default: 28 } },
-    L: { chest: { type: Number, default: 40 }, length: { type: Number, default: 29 } },
-    XL: { chest: { type: Number, default: 42 }, length: { type: Number, default: 30 } },
-    XXL: { chest: { type: Number, default: 44 }, length: { type: Number, default: 31 } }
-  },
-  styleMetadata: {
-    style: { type: String, default: 'Streetwear' },
-    color: { type: String, default: 'Black' },
-    occasion: { type: String, default: 'Casual' },
-    fit: { type: String, default: 'Oversized' },
-    season: { type: String, default: 'All-Season' },
-    gender: { type: String, default: 'unisex' }
+    enabled: { type: Boolean, default: true },
+    garmentType: { type: String, default: 'T-shirts' }
   }
 }, {
   timestamps: true
 });
 
-// Text index for search
-productSchema.index({
-  name: 'text',
-  description: 'text',
-  tags: 'text',
-  category: 'text',
-  material: 'text',
-  fit: 'text'
+// Auto-calculate discount percentage if not provided
+productSchema.pre('save', function(next) {
+  if (this.originalPrice && this.originalPrice > this.price) {
+    const percent = Math.round(((this.originalPrice - this.price) / this.originalPrice) * 100);
+    this.discount = `${percent}% OFF`;
+  }
+  next();
 });
 
 module.exports = mongoose.model('Product', productSchema);

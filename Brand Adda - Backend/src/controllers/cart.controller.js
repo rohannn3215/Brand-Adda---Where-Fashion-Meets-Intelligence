@@ -1,117 +1,100 @@
 const Cart = require('../models/Cart');
-const Product = require('../models/Product');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
 
-const getCart = async (req, res, next) => {
+const getCart = async (req, res) => {
   try {
-    let cart = await Cart.findOne({ user: req.user._id }).populate('items.product');
+    let cart = await Cart.findOne({ user: req.user._id });
     if (!cart) {
       cart = await Cart.create({ user: req.user._id, items: [] });
     }
-    return successResponse(res, cart);
+    return successResponse(res, cart.items, 'Cart retrieved');
   } catch (error) {
-    next(error);
+    return errorResponse(res, error.message, 500, 'GET_CART_FAILED');
   }
 };
 
-const addToCart = async (req, res, next) => {
+const addToCart = async (req, res) => {
   try {
-    const { productId, quantity = 1, size = 'L', color = 'Black' } = req.body;
-
-    const product = await Product.findById(productId);
-    if (!product || !product.isActive) {
-      return errorResponse(res, 'Product not available', 404, 'PRODUCT_NOT_FOUND');
-    }
-
-    if (!product.sizes.includes(size)) {
-      return errorResponse(res, `Size ${size} not available for this product`, 400, 'INVALID_SIZE');
-    }
-
-    if (product.stock < quantity) {
-      return errorResponse(res, 'Insufficient stock', 400, 'INSUFFICIENT_STOCK');
-    }
+    const { productId, name, price, quantity = 1, size = 'L', color = 'Standard', image = '' } = req.body;
 
     let cart = await Cart.findOne({ user: req.user._id });
     if (!cart) {
-      cart = new Cart({ user: req.user._id, items: [] });
+      cart = await Cart.create({ user: req.user._id, items: [] });
     }
 
-    const existingIndex = cart.items.findIndex(
-      item => item.product.toString() === productId && item.size === size && item.color === color
+    const itemIndex = cart.items.findIndex(
+      item => item.productId === productId && item.size === size && item.color === color
     );
 
-    if (existingIndex > -1) {
-      cart.items[existingIndex].quantity += quantity;
-      cart.items[existingIndex].priceAtAddition = product.price;
+    if (itemIndex > -1) {
+      cart.items[itemIndex].quantity += Number(quantity);
     } else {
       cart.items.push({
-        product: productId,
-        quantity,
+        productId,
+        name: name || 'Streetwear Item',
+        price: Number(price) || 999,
+        quantity: Number(quantity),
         size,
         color,
-        priceAtAddition: product.price
+        image
       });
     }
 
     await cart.save();
-    cart = await Cart.findById(cart._id).populate('items.product');
-
-    return successResponse(res, cart, 'Item added to cart');
+    return successResponse(res, cart.items, 'Added to cart');
   } catch (error) {
-    next(error);
+    return errorResponse(res, error.message, 500, 'ADD_CART_FAILED');
   }
 };
 
-const updateCartItem = async (req, res, next) => {
+const updateCartItem = async (req, res) => {
   try {
     const { itemId } = req.params;
     const { quantity } = req.body;
 
-    let cart = await Cart.findOne({ user: req.user._id });
-    if (!cart) return errorResponse(res, 'Cart not found', 404, 'CART_NOT_FOUND');
+    const cart = await Cart.findOne({ user: req.user._id });
+    if (!cart) return errorResponse(res, 'Cart not found', 404, 'NOT_FOUND');
 
     const item = cart.items.id(itemId);
-    if (!item) return errorResponse(res, 'Cart item not found', 404, 'ITEM_NOT_FOUND');
+    if (!item) return errorResponse(res, 'Item not found in cart', 404, 'NOT_FOUND');
 
-    if (quantity <= 0) {
+    if (Number(quantity) <= 0) {
       cart.items.pull(itemId);
     } else {
-      item.quantity = quantity;
+      item.quantity = Number(quantity);
     }
 
     await cart.save();
-    cart = await Cart.findById(cart._id).populate('items.product');
-    return successResponse(res, cart, 'Cart updated');
+    return successResponse(res, cart.items, 'Cart item updated');
   } catch (error) {
-    next(error);
+    return errorResponse(res, error.message, 500, 'UPDATE_CART_FAILED');
   }
 };
 
-const removeFromCart = async (req, res, next) => {
+const removeFromCart = async (req, res) => {
   try {
     const { itemId } = req.params;
-    let cart = await Cart.findOne({ user: req.user._id });
-    if (!cart) return errorResponse(res, 'Cart not found', 404, 'CART_NOT_FOUND');
+    const cart = await Cart.findOne({ user: req.user._id });
+    if (!cart) return errorResponse(res, 'Cart not found', 404, 'NOT_FOUND');
 
     cart.items.pull(itemId);
     await cart.save();
-    cart = await Cart.findById(cart._id).populate('items.product');
-    return successResponse(res, cart, 'Item removed from cart');
+    return successResponse(res, cart.items, 'Item removed from cart');
   } catch (error) {
-    next(error);
+    return errorResponse(res, error.message, 500, 'REMOVE_CART_FAILED');
   }
 };
 
-const clearCart = async (req, res, next) => {
+const clearCart = async (req, res) => {
   try {
-    let cart = await Cart.findOne({ user: req.user._id });
+    const cart = await Cart.findOne({ user: req.user._id });
     if (cart) {
       cart.items = [];
       await cart.save();
     }
-    return successResponse(res, cart, 'Cart cleared');
+    return successResponse(res, [], 'Cart cleared');
   } catch (error) {
-    next(error);
+    return errorResponse(res, error.message, 500, 'CLEAR_CART_FAILED');
   }
 };
 

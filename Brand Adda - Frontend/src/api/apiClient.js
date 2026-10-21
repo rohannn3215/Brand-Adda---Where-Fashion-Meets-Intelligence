@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = '/api';
 
 const getHeaders = () => {
   const token = localStorage.getItem('brandadda_token');
@@ -35,6 +35,15 @@ export const apiClient = {
     return res.json();
   },
 
+  async updateProfile(data) {
+    const res = await fetch(`${API_BASE_URL}/auth/profile`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(data)
+    });
+    return res.json();
+  },
+
   // Products
   async getProducts(params = {}) {
     const query = new URLSearchParams(params).toString();
@@ -51,6 +60,39 @@ export const apiClient = {
     return res.json();
   },
 
+  async createProduct(data) {
+    const res = await fetch(`${API_BASE_URL}/products`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data)
+    });
+    return res.json();
+  },
+
+  async updateProduct(id, data) {
+    const res = await fetch(`${API_BASE_URL}/products/${id}`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(data)
+    });
+    return res.json();
+  },
+
+  async deleteProduct(id) {
+    const res = await fetch(`${API_BASE_URL}/products/${id}`, {
+      method: 'DELETE',
+      headers: getHeaders()
+    });
+    return res.json();
+  },
+
+  async getCatalogueSummary() {
+    const res = await fetch(`${API_BASE_URL}/admin/catalogue/summary`, {
+      headers: getHeaders()
+    });
+    return res.json();
+  },
+
   // Cart
   async getCart() {
     const res = await fetch(`${API_BASE_URL}/cart`, {
@@ -59,11 +101,11 @@ export const apiClient = {
     return res.json();
   },
 
-  async addToCart(productId, quantity = 1, size = 'L', color = 'Obsidian Black') {
+  async addToCart(productId, quantity = 1, size = 'L', color = 'Obsidian Black', name = '', price = 999, image = '') {
     const res = await fetch(`${API_BASE_URL}/cart`, {
       method: 'POST',
       headers: getHeaders(),
-      body: JSON.stringify({ productId, quantity, size, color })
+      body: JSON.stringify({ productId, quantity, size, color, name, price, image })
     });
     return res.json();
   },
@@ -85,171 +127,7 @@ export const apiClient = {
     return res.json();
   },
 
-  // AI Core Features
-  async askAiStylist(message, preferences = {}) {
-    const res = await fetch(`${API_BASE_URL}/ai/fashion-stylist`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify({ message, preferences })
-    });
-    return res.json();
-  },
-
-  async aiSearch(query) {
-    const res = await fetch(`${API_BASE_URL}/ai/search`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify({ query })
-    });
-    return res.json();
-  },
-
-  async getSizeRecommendation(productId, measurements) {
-    const res = await fetch(`${API_BASE_URL}/ai/size`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify({ productId, ...measurements })
-    });
-    return res.json();
-  },
-
-  async askSupport(query) {
-    const res = await fetch(`${API_BASE_URL}/ai/support`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify({ query })
-    });
-    return res.json();
-  },
-
-  async generateOutfitBundle(requirements) {
-    const res = await fetch(`${API_BASE_URL}/ai/outfit`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify(requirements)
-    });
-    return res.json();
-  },
-
-  async talkToStylist(query) {
-    const res = await fetch(`${API_BASE_URL}/ai/personal-stylist`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify({ query })
-    });
-    return res.json();
-  },
-
-  async getStyleProfile() {
-    const res = await fetch(`${API_BASE_URL}/ai/style-profile`, {
-      headers: getHeaders()
-    });
-    return res.json();
-  },
-
-  async getPersonalizedRecommendations() {
-    const res = await fetch(`${API_BASE_URL}/ai/recommendations`, {
-      headers: getHeaders()
-    });
-    return res.json();
-  },
-
-  async logUserEvent(eventType, productId, metadata = {}) {
-    const res = await fetch(`${API_BASE_URL}/ai/events`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify({ eventType, productId, metadata })
-    });
-    return res.json();
-  },
-
-  // Virtual Try-On
-  async getTryOnProducts() {
-    const res = await fetch(`${API_BASE_URL}/tryon/products`, {
-      headers: getHeaders()
-    });
-    return res.json();
-  },
-
-  async startTryOnSession(productId) {
-    const res = await fetch(`${API_BASE_URL}/tryon/session`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify({ productId })
-    });
-    return res.json();
-  },
-
-  async completeTryOnSession(sessionId, snapshotUrl) {
-    const res = await fetch(`${API_BASE_URL}/tryon/${sessionId}/complete`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify({ snapshotUrl })
-    });
-    return res.json();
-  },
-
-  async trackTryOnAddToCart(sessionId) {
-    const res = await fetch(`${API_BASE_URL}/tryon/${sessionId}/add-to-cart`, {
-      method: 'POST',
-      headers: getHeaders()
-    });
-    return res.json();
-  },
-
-  // Admin Intelligence
-  async getAdminOverview() {
-    const res = await fetch(`${API_BASE_URL}/admin/intelligence/overview`, {
-      headers: getHeaders()
-    });
-    return res.json();
-  },
-
-  async getAdminSales(period = '30d') {
-    const res = await fetch(`${API_BASE_URL}/admin/intelligence/sales?period=${period}`, {
-      headers: getHeaders()
-    });
-    return res.json();
-  },
-
-  async getAdminProducts() {
-    const res = await fetch(`${API_BASE_URL}/admin/intelligence/products`, {
-      headers: getHeaders()
-    });
-    return res.json();
-  },
-
-  async getAdminForecast() {
-    const res = await fetch(`${API_BASE_URL}/admin/intelligence/forecast`, {
-      headers: getHeaders()
-    });
-    return res.json();
-  },
-
-  async getAdminCustomers() {
-    const res = await fetch(`${API_BASE_URL}/admin/intelligence/customers`, {
-      headers: getHeaders()
-    });
-    return res.json();
-  },
-
-  async getAdminInsights() {
-    const res = await fetch(`${API_BASE_URL}/admin/intelligence/insights`, {
-      headers: getHeaders()
-    });
-    return res.json();
-  },
-
-  async askAdminCopilot(query) {
-    const res = await fetch(`${API_BASE_URL}/admin/intelligence/ask`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify({ query })
-    });
-    return res.json();
-  },
-
-  // Orders & Payment
+  // Orders
   async createOrder(orderData) {
     const res = await fetch(`${API_BASE_URL}/orders`, {
       method: 'POST',
@@ -259,11 +137,51 @@ export const apiClient = {
     return res.json();
   },
 
-  async createRazorpayOrder(orderId) {
+  async getMyOrders() {
+    const res = await fetch(`${API_BASE_URL}/orders/my-orders`, {
+      headers: getHeaders()
+    });
+    return res.json();
+  },
+
+  // Admin Operations
+  async getAllOrders(status) {
+    const query = status && status !== 'All' ? `?status=${encodeURIComponent(status)}` : '';
+    const res = await fetch(`${API_BASE_URL}/orders${query}`, {
+      headers: getHeaders()
+    });
+    return res.json();
+  },
+
+  async updateOrderStatus(orderId, orderStatus, note = '') {
+    const res = await fetch(`${API_BASE_URL}/orders/${orderId}/status`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify({ orderStatus, note })
+    });
+    return res.json();
+  },
+
+  async getAdminStats() {
+    const res = await fetch(`${API_BASE_URL}/admin/stats`, {
+      headers: getHeaders()
+    });
+    return res.json();
+  },
+
+  async getAdminOverview() {
+    const res = await fetch(`${API_BASE_URL}/admin/intelligence/overview`, {
+      headers: getHeaders()
+    });
+    return res.json();
+  },
+
+  // Payments
+  async createRazorpayOrder(orderId, amount) {
     const res = await fetch(`${API_BASE_URL}/payments/create-order`, {
       method: 'POST',
       headers: getHeaders(),
-      body: JSON.stringify({ orderId })
+      body: JSON.stringify({ orderId, amount })
     });
     return res.json();
   },
