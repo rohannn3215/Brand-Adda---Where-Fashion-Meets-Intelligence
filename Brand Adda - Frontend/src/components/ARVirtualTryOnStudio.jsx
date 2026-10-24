@@ -6,7 +6,7 @@ import {
   ChevronRight, AlertCircle
 } from 'lucide-react';
 import { PRODUCTS } from '../data/products';
-import { getGarmentCutout, preloadProductCutouts, getBestTryOnImage } from '../utils/arGarmentProcessor';
+import { getWearableCutout, preloadProductCutouts, getBestTryOnImage } from '../utils/arGarmentProcessor';
 import { 
   initMediaPipePose, LandmarkSmoother, calculateFitFromLandmarks, 
   drawPoseSkeleton, drawGarmentOnBody 
@@ -26,7 +26,8 @@ export default function ARVirtualTryOnStudio({
   showToast = () => {}
 }) {
   const products = (catalogueProducts && catalogueProducts.length > 0) ? catalogueProducts : PRODUCTS;
-  const [selectedProduct, setSelectedProduct] = useState(initialProduct || products[0]);
+  const [selectedProduct, setSelectedProduct] = useState(initialProduct || null);
+  const [selectedColor, setSelectedColor] = useState(initialProduct?.colors?.[0] || null);
   const [activeCategory, setActiveCategory] = useState('all'); // 'all', 'tshirts', 'shirts', 'pants'
   const [selectedSize, setSelectedSize] = useState('L');
   const [fitPreference, setFitPreference] = useState('Oversized');
@@ -80,28 +81,33 @@ export default function ARVirtualTryOnStudio({
     preloadProductCutouts(products);
   }, [products]);
 
-  // Update selected product when initialProduct changes
+  // Update selected product when initialProduct changes or modal opens
   useEffect(() => {
     if (initialProduct) {
       setSelectedProduct(initialProduct);
+      setSelectedColor(initialProduct.colors?.[0] || null);
+    } else {
+      setSelectedProduct(null);
+      setSelectedColor(null);
+      activeCutoutCanvasRef.current = null;
     }
-  }, [initialProduct]);
+  }, [initialProduct, isOpen]);
 
-  // Load cutout mask whenever selected product changes
+  // Load wearable cutout mask whenever selected product or color changes
   useEffect(() => {
     let isCancelled = false;
     if (selectedProduct) {
-      const bestImg = getBestTryOnImage(selectedProduct) || selectedProduct.image;
-      if (bestImg) {
-        getGarmentCutout(bestImg, selectedProduct.slug).then(cutoutCanvas => {
-          if (!isCancelled) {
-            activeCutoutCanvasRef.current = cutoutCanvas;
-          }
-        });
-      }
+      const activeColor = selectedColor || selectedProduct.colors?.[0];
+      getWearableCutout(selectedProduct, activeColor).then(cutoutCanvas => {
+        if (!isCancelled && cutoutCanvas) {
+          activeCutoutCanvasRef.current = cutoutCanvas;
+        }
+      });
+    } else {
+      activeCutoutCanvasRef.current = null;
     }
     return () => { isCancelled = true; };
-  }, [selectedProduct]);
+  }, [selectedProduct, selectedColor]);
 
   // Main studio lifecycle: when opened, start 3D avatar immediately so user sees clothing instantly
   useEffect(() => {
@@ -390,32 +396,32 @@ export default function ARVirtualTryOnStudio({
           for (let i = 0; i < 33; i++) simLandmarks.push({ x: 0.5, y: 0.5, z: 0, visibility: 0.99 });
 
           // Head & Facial features
-          simLandmarks[0] = { x: 0.5 + sway * 0.5, y: 0.17, visibility: 0.99 };
+          simLandmarks[0] = { x: 0.5 + sway * 0.5, y: 0.12, visibility: 0.99 };
           // Shoulders
-          simLandmarks[11] = { x: 0.385 + sway, y: 0.28 + breath, visibility: 0.99 }; // Left
-          simLandmarks[12] = { x: 0.615 + sway, y: 0.28 - breath, visibility: 0.99 }; // Right
+          simLandmarks[11] = { x: 0.435 + sway, y: 0.22 + breath, visibility: 0.99 }; // Left
+          simLandmarks[12] = { x: 0.565 + sway, y: 0.22 - breath, visibility: 0.99 }; // Right
           // Elbows
-          simLandmarks[13] = { x: 0.34 + sway, y: 0.44, visibility: 0.99 };
-          simLandmarks[14] = { x: 0.66 + sway, y: 0.44, visibility: 0.99 };
+          simLandmarks[13] = { x: 0.405 + sway, y: 0.35, visibility: 0.99 };
+          simLandmarks[14] = { x: 0.595 + sway, y: 0.35, visibility: 0.99 };
           // Wrists
-          simLandmarks[15] = { x: 0.35 + sway, y: 0.58, visibility: 0.99 };
-          simLandmarks[16] = { x: 0.65 + sway, y: 0.58, visibility: 0.99 };
+          simLandmarks[15] = { x: 0.415 + sway, y: 0.46, visibility: 0.99 };
+          simLandmarks[16] = { x: 0.585 + sway, y: 0.46, visibility: 0.99 };
           // Hips
-          simLandmarks[23] = { x: 0.42 + sway * 0.8, y: 0.54, visibility: 0.99 };
-          simLandmarks[24] = { x: 0.58 + sway * 0.8, y: 0.54, visibility: 0.99 };
+          simLandmarks[23] = { x: 0.445 + sway * 0.8, y: 0.45, visibility: 0.99 };
+          simLandmarks[24] = { x: 0.555 + sway * 0.8, y: 0.45, visibility: 0.99 };
           // Knees
-          simLandmarks[25] = { x: 0.435 + sway * 0.5, y: 0.73, visibility: 0.99 };
-          simLandmarks[26] = { x: 0.565 + sway * 0.5, y: 0.73, visibility: 0.99 };
+          simLandmarks[25] = { x: 0.45 + sway * 0.5, y: 0.69, visibility: 0.99 };
+          simLandmarks[26] = { x: 0.55 + sway * 0.5, y: 0.69, visibility: 0.99 };
           // Ankles
-          simLandmarks[27] = { x: 0.435 + sway * 0.3, y: 0.91, visibility: 0.99 };
-          simLandmarks[28] = { x: 0.565 + sway * 0.3, y: 0.91, visibility: 0.99 };
+          simLandmarks[27] = { x: 0.455 + sway * 0.3, y: 0.93, visibility: 0.99 };
+          simLandmarks[28] = { x: 0.545 + sway * 0.3, y: 0.93, visibility: 0.99 };
 
           // 3. Render Stylized 3D Mannequin Silhouette
           ctx.save();
           // Head
           ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
           ctx.beginPath();
-          ctx.ellipse((0.5 + sway * 0.5) * width, 0.17 * height, width * 0.048, height * 0.065, 0, 0, Math.PI * 2);
+          ctx.ellipse((0.5 + sway * 0.5) * width, 0.12 * height, width * 0.035, height * 0.055, 0, 0, Math.PI * 2);
           ctx.fill();
 
           // Cyber Shades Visor
@@ -423,13 +429,13 @@ export default function ARVirtualTryOnStudio({
           ctx.shadowColor = '#06B6D4';
           ctx.shadowBlur = 12;
           ctx.beginPath();
-          ctx.roundRect((0.5 + sway * 0.5) * width - 28, 0.165 * height - 8, 56, 14, 6);
+          ctx.roundRect((0.5 + sway * 0.5) * width - 24, 0.115 * height - 7, 48, 14, 6);
           ctx.fill();
           ctx.shadowBlur = 0;
 
           // Neck
           ctx.fillStyle = 'rgba(255, 255, 255, 0.13)';
-          ctx.fillRect((0.5 + sway * 0.5) * width - 12, 0.22 * height, 24, 0.06 * height);
+          ctx.fillRect((0.5 + sway * 0.5) * width - 10, 0.16 * height, 20, 0.06 * height);
 
           // Torso base silhouette
           ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
@@ -458,7 +464,7 @@ export default function ARVirtualTryOnStudio({
           ctx.stroke();
 
           // Legs
-          ctx.lineWidth = 22;
+          ctx.lineWidth = 20;
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
           ctx.beginPath();
           ctx.moveTo(simLandmarks[23].x * width, simLandmarks[23].y * height);
@@ -532,25 +538,38 @@ export default function ARVirtualTryOnStudio({
     expCtx.fillText('BRAND ADDA  •  3D AR VIRTUAL TRY-ON', 35, exportCanvas.height - 38);
 
     const link = document.createElement('a');
-    link.download = `brand-adda-tryon-${selectedProduct.slug || 'look'}.png`;
+    link.download = `brand-adda-tryon-${selectedProduct?.slug || 'look'}.png`;
     link.href = exportCanvas.toDataURL('image/png');
     link.click();
     showToast(`Snapshot saved to your device! 📸✨`);
   };
 
   /**
-   * Filter Products for the rack & bottom dock
+   * Filter Products for the rack & bottom dock across all 6 departments
    */
   const filteredProducts = products.filter(p => {
     if (activeCategory === 'tshirts') return p.category === 'T-Shirts';
     if (activeCategory === 'shirts') return p.category === 'Shirts';
-    if (activeCategory === 'pants') return p.category === 'Pants' || p.category === 'Jeans';
+    if (activeCategory === 'jeans') return p.category === 'Jeans';
+    if (activeCategory === 'cargos') return p.category === 'Cargo Pants';
+    if (activeCategory === 'formal') return p.category === 'Formal Pants';
+    if (activeCategory === 'ethnic') return p.category === 'Ethnic Wear';
     return true;
   });
 
+  const categoryTabs = [
+    { id: 'all', label: `All (${products.length})` },
+    { id: 'tshirts', label: `T-Shirts (${products.filter(p => p.category === 'T-Shirts').length})` },
+    { id: 'shirts', label: `Shirts (${products.filter(p => p.category === 'Shirts').length})` },
+    { id: 'jeans', label: `Jeans (${products.filter(p => p.category === 'Jeans').length})` },
+    { id: 'cargos', label: `Cargos (${products.filter(p => p.category === 'Cargo Pants').length})` },
+    { id: 'formal', label: `Formal (${products.filter(p => p.category === 'Formal Pants').length})` },
+    { id: 'ethnic', label: `Ethnic (${products.filter(p => p.category === 'Ethnic Wear').length})` }
+  ];
+
   const handleAddCurrentToBag = () => {
     if (onAddToCart && selectedProduct) {
-      onAddToCart(selectedProduct, selectedSize, 1);
+      onAddToCart(selectedProduct, selectedSize, 1, selectedColor?.name || selectedProduct.colors?.[0]?.name);
       setIsAddedToCart(true);
       setTimeout(() => setIsAddedToCart(false), 2000);
     }
@@ -732,86 +751,18 @@ export default function ARVirtualTryOnStudio({
             )}
           </div>
 
-          {/* FLOATING LENSKART BOTTOM PRODUCT DOCK & SIZE SELECTOR */}
-          <div className="absolute bottom-3 inset-x-3 sm:inset-x-6 z-20 flex flex-col items-center gap-2 pointer-events-auto">
-            
-            {/* Top row: Category Pills + Size Pills */}
-            <div className="flex flex-wrap items-center justify-between gap-2 w-full max-w-2xl px-3 py-1.5 rounded-2xl bg-black/85 backdrop-blur-md border border-white/15 shadow-2xl">
-              
-              {/* Category selector */}
-              <div className="flex items-center gap-1">
-                {[
-                  { id: 'all', label: `All (${products.length})` },
-                  { id: 'tshirts', label: 'T-Shirts (6)' },
-                  { id: 'shirts', label: 'Shirts (6)' },
-                  { id: 'pants', label: 'Pants (6)' }
-                ].map(cat => (
-                  <button
-                    key={cat.id}
-                    onClick={() => setActiveCategory(cat.id)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      activeCategory === cat.id 
-                        ? 'bg-white text-black shadow-md' 
-                        : 'text-gray-400 hover:text-white'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
+          {/* Unobstructed View: No continuous bottom window covering avatar */}
+          {!selectedProduct && (
+            <div className="absolute inset-x-4 top-20 sm:top-24 max-w-md mx-auto z-20 p-4 rounded-2xl bg-black/85 backdrop-blur-xl border border-white/15 text-center shadow-2xl animate-fadeIn pointer-events-auto">
+              <div className="w-10 h-10 rounded-full bg-purple-500/20 text-purple-300 flex items-center justify-center mx-auto mb-2.5">
+                <Sparkles className="w-5 h-5" />
               </div>
-
-              {/* Sizing selector */}
-              <div className="flex items-center gap-1">
-                <span className="text-[10px] font-bold text-gray-400 px-1 uppercase tracking-wider hidden sm:inline">Fit Size:</span>
-                {['S', 'M', 'L', 'XL', 'XXL'].map(size => (
-                  <button
-                    key={size}
-                    onClick={() => setSelectedSize(size)}
-                    className={`w-7 h-7 sm:w-8 sm:h-7 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                      selectedSize === size
-                        ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-600/40 scale-105 ring-1 ring-purple-400'
-                        : 'bg-white/5 hover:bg-white/15 text-gray-300'
-                    }`}
-                  >
-                    {size}
-                  </button>
-                ))}
-              </div>
+              <h4 className="font-display font-black text-white text-sm">3D AR Fitting Studio Active</h4>
+              <p className="text-xs text-gray-400 mt-1">
+                Select any product on the right panel or click <span className="text-purple-300 font-bold">"Try In 3D AR"</span> on any product in the catalogue to wear it in real-time.
+              </p>
             </div>
-
-            {/* Bottom row: Horizontal Garment Scrolling Shelf (The Signature Lenskart Dock) */}
-            <div className="w-full max-w-2xl flex items-center gap-2 overflow-x-auto py-1 px-1 no-scrollbar">
-              {filteredProducts.map(p => {
-                const isSelected = selectedProduct.id === p.id;
-                return (
-                  <button
-                    key={p.id}
-                    onClick={() => setSelectedProduct(p)}
-                    className={`flex-shrink-0 w-20 sm:w-24 p-1.5 rounded-xl border text-left transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-purple-950/60 border-purple-400 ring-2 ring-purple-500/50 scale-105 shadow-lg'
-                        : 'bg-black/80 hover:bg-black/95 border-white/10 hover:border-white/20'
-                    }`}
-                  >
-                    <div className="aspect-square rounded-lg overflow-hidden bg-black/40 mb-1 relative">
-                      <img
-                        src={p.image}
-                        alt={p.name}
-                        className="w-full h-full object-cover"
-                      />
-                      {isSelected && (
-                        <div className="absolute inset-0 bg-purple-600/25 flex items-center justify-center">
-                          <Check className="w-4 h-4 text-white drop-shadow" />
-                        </div>
-                      )}
-                    </div>
-                    <p className="text-[10px] font-bold text-white truncate">{p.name}</p>
-                    <p className="text-[9px] text-gray-400">₹{p.price}</p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          )}
 
           {/* Lighting Mode Pill */}
           <div className="absolute top-16 right-4 z-20 hidden md:flex items-center gap-1 p-1 bg-black/75 backdrop-blur-md rounded-xl border border-white/10">
@@ -842,72 +793,110 @@ export default function ARVirtualTryOnStudio({
         <div className="w-full lg:w-[400px] xl:w-[440px] bg-[#0A0D14] border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col h-[320px] lg:h-auto min-h-0 flex-shrink-0">
           
           {/* Active Garment Card */}
-          <div className="p-4 sm:p-5 border-b border-white/10 bg-black/20 flex-shrink-0">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 text-[10px] font-black uppercase tracking-wider border border-purple-500/30">
-                    {selectedProduct.category}
-                  </span>
-                  <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
-                    <Check className="w-3 h-3" />
-                    Transparent Cutout Draped
-                  </span>
+          {selectedProduct ? (
+            <div className="p-4 sm:p-5 border-b border-white/10 bg-black/20 flex-shrink-0 animate-fadeIn">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 text-[10px] font-black uppercase tracking-wider border border-purple-500/30">
+                      {selectedProduct.category}
+                    </span>
+                    <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
+                      <Check className="w-3 h-3" />
+                      1:1 Wearable Match
+                    </span>
+                  </div>
+                  <h3 className="font-display font-black text-base sm:text-lg text-white line-clamp-1">
+                    {selectedProduct.name}
+                  </h3>
+                  <p className="text-xs text-gray-400 line-clamp-1 mt-0.5">
+                    {selectedProduct.fit || selectedProduct.description}
+                  </p>
                 </div>
-                <h3 className="font-display font-black text-base sm:text-lg text-white line-clamp-1">
-                  {selectedProduct.name}
-                </h3>
-                <p className="text-xs text-gray-400 line-clamp-1 mt-0.5">
-                  {selectedProduct.fit || selectedProduct.description}
-                </p>
+
+                <div className="text-right flex-shrink-0">
+                  <span className="text-xl font-black text-white">₹{selectedProduct.price}</span>
+                  {selectedProduct.originalPrice && (
+                    <span className="text-xs text-gray-500 line-through block">
+                      ₹{selectedProduct.originalPrice}
+                    </span>
+                  )}
+                </div>
               </div>
 
-              <div className="text-right flex-shrink-0">
-                <span className="text-xl font-black text-white">₹{selectedProduct.price}</span>
-                {selectedProduct.originalPrice && (
-                  <span className="text-xs text-gray-500 line-through block">
-                    ₹{selectedProduct.originalPrice}
-                  </span>
-                )}
+              {/* Color Variations AR Try-On Selector */}
+              {selectedProduct.colors && selectedProduct.colors.length > 0 && (
+                <div className="pt-2.5 pb-1 flex items-center gap-2 overflow-x-auto">
+                  <span className="text-[11px] font-bold text-gray-400 flex-shrink-0">AR Color:</span>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {selectedProduct.colors.map(col => {
+                      const isSelected = (selectedColor?.name === col.name) || (!selectedColor && col === selectedProduct.colors[0]);
+                      return (
+                        <button
+                          key={col.name}
+                          onClick={() => setSelectedColor(col)}
+                          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                            isSelected 
+                              ? 'bg-purple-600/40 text-white border border-purple-400 shadow-md scale-105' 
+                              : 'bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10'
+                          }`}
+                        >
+                          <span className="w-2.5 h-2.5 rounded-full border border-white/40 flex-shrink-0" style={{ backgroundColor: col.hex }} />
+                          <span className="truncate max-w-[90px]">{col.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Master Add to Bag CTA */}
+              <div className="pt-3.5 flex items-center gap-2">
+                <button
+                  onClick={handleAddCurrentToBag}
+                  className={`flex-1 py-3 px-4 rounded-xl font-black text-sm flex items-center justify-center gap-2 transition-all shadow-xl active:scale-95 cursor-pointer ${
+                    isAddedToCart
+                      ? 'bg-emerald-500 text-white'
+                      : 'bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-500 hover:to-indigo-500 text-white shadow-purple-600/30 hover:shadow-purple-600/50 hover:scale-[1.02]'
+                  }`}
+                >
+                  {isAddedToCart ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      Added to Bag!
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="w-4 h-4" />
+                      Add Size {selectedSize} to Bag (₹{selectedProduct.price})
+                    </>
+                  )}
+                </button>
+
+                <button
+                  onClick={() => setIsSizeDrawerOpen(!isSizeDrawerOpen)}
+                  className={`p-3 rounded-xl border transition-all cursor-pointer ${
+                    isSizeDrawerOpen
+                      ? 'bg-purple-600 text-white border-purple-500'
+                      : 'bg-white/5 hover:bg-white/10 text-gray-300 border-white/10'
+                  }`}
+                  title="Toggle Size Predictor Drawer"
+                >
+                  <Ruler className="w-4 h-4" />
+                </button>
               </div>
             </div>
-
-            {/* Master Add to Bag CTA */}
-            <div className="pt-3.5 flex items-center gap-2">
-              <button
-                onClick={handleAddCurrentToBag}
-                className={`flex-1 py-3 px-4 rounded-xl font-black text-sm flex items-center justify-center gap-2 transition-all shadow-xl active:scale-95 cursor-pointer ${
-                  isAddedToCart
-                    ? 'bg-emerald-500 text-white'
-                    : 'bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-500 hover:to-indigo-500 text-white shadow-purple-600/30 hover:shadow-purple-600/50 hover:scale-[1.02]'
-                }`}
-              >
-                {isAddedToCart ? (
-                  <>
-                    <Check className="w-4 h-4" />
-                    Added to Bag!
-                  </>
-                ) : (
-                  <>
-                    <ShoppingBag className="w-4 h-4" />
-                    Add Size {selectedSize} to Bag (₹{selectedProduct.price})
-                  </>
-                )}
-              </button>
-
-              <button
-                onClick={() => setIsSizeDrawerOpen(!isSizeDrawerOpen)}
-                className={`p-3 rounded-xl border transition-all cursor-pointer ${
-                  isSizeDrawerOpen
-                    ? 'bg-purple-600 text-white border-purple-500'
-                    : 'bg-white/5 hover:bg-white/10 text-gray-300 border-white/10'
-                }`}
-                title="Toggle Size Predictor Drawer"
-              >
-                <Ruler className="w-4 h-4" />
-              </button>
+          ) : (
+            <div className="p-5 border-b border-white/10 bg-black/30 flex flex-col items-center justify-center text-center space-y-2">
+              <div className="w-9 h-9 rounded-full bg-purple-500/20 text-purple-300 flex items-center justify-center">
+                <Sparkles className="w-4 h-4" />
+              </div>
+              <p className="text-xs font-black text-white">No Garment Selected</p>
+              <p className="text-[11px] text-gray-400 max-w-[280px]">
+                Click any product below or click <span className="text-purple-300 font-bold">"Try In 3D AR"</span> on any product in the catalogue to wear it on your avatar!
+              </p>
             </div>
-          </div>
+          )}
 
           {/* Size Finder Drawer (Interactive Height & Weight Slider) */}
           {isSizeDrawerOpen && (
@@ -984,14 +973,34 @@ export default function ARVirtualTryOnStudio({
             </div>
           )}
 
+          {/* Department Filter Pills */}
+          <div className="px-3 pt-3 pb-2 border-b border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-shrink-0">
+            {categoryTabs.map(cat => (
+              <button
+                key={cat.id}
+                onClick={() => setActiveCategory(cat.id)}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                  activeCategory === cat.id 
+                    ? 'bg-white text-black shadow-md' 
+                    : 'bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white'
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
           {/* Product Rack Grid */}
           <div className="flex-1 overflow-y-auto p-3 sm:p-4 grid grid-cols-2 gap-2.5 min-h-0">
             {filteredProducts.map(product => {
-              const isSelected = selectedProduct.id === product.id;
+              const isSelected = selectedProduct && selectedProduct.id === product.id;
               return (
                 <div
                   key={product.id}
-                  onClick={() => setSelectedProduct(product)}
+                  onClick={() => {
+                    setSelectedProduct(product);
+                    setSelectedColor(product.colors?.[0] || null);
+                  }}
                   className={`group relative rounded-2xl p-2 cursor-pointer transition-all border ${
                     isSelected 
                       ? 'bg-purple-950/30 border-purple-500 shadow-lg shadow-purple-600/20 ring-1 ring-purple-500' 

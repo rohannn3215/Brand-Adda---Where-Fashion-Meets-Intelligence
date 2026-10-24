@@ -33,7 +33,7 @@ const PRESET_IMAGE_OPTIONS = [
   // T-Shirts
   { label: 'Japanese Typo Tee (T-Shirt)', url: '/images/shirt_1_primary_1788269664711.png' },
   { label: 'Acid Wash Heavy Tee (T-Shirt)', url: '/images/shirt_2_primary_1788269705283.png' },
-  { label: 'Anime Cipher Tee (T-Shirt)', url: '/images/graphic_polo_flatlay.png' },
+  { label: 'Anime Cipher Tee (T-Shirt)', url: '/images/fest_black_tee.jpg' },
   { label: 'Tokyo Cyberpunk Tee (T-Shirt)', url: '/images/shirt_2_secondary_1788269723492.png' },
   { label: 'Urban Paradox Studio Tee (T-Shirt)', url: '/images/tee_urban_paradox.jpg' },
   // Shirts
@@ -41,12 +41,20 @@ const PRESET_IMAGE_OPTIONS = [
   { label: 'Pastel Gingham Shirt (Shirt)', url: '/images/shirt_4_primary_1788269780765.png' },
   { label: 'Madras Plaid Shirt (Shirt)', url: '/images/madras_plaid_shirts.png' },
   { label: 'Classic Solid Oxford Shirt (Shirt)', url: '/images/solid_shirts_stack.png' },
-  // Pants
-  { label: 'Light Wash Baggy Denim (Pants)', url: '/images/jeans_1_primary_1788269824857.png' },
-  { label: 'Obsidian Skate Denim (Pants)', url: '/images/jeans_2_primary_1788269863621.png' },
-  { label: 'Raw Hem Carpenter Denim (Pants)', url: '/images/jeans_3_primary_1788270097793.png' },
-  { label: 'Tactical Multi-Pocket Cargos (Pants)', url: '/images/pants_tactical_cargo.jpg' },
-  { label: 'Obsidian Washed Baggy Tech Trousers (Pants)', url: '/images/pants_black_baggy.jpg' }
+  // Jeans
+  { label: 'Light Wash Baggy Denim (Jeans)', url: '/images/jeans_1_primary_1788269824857.png' },
+  { label: 'Obsidian Skate Denim (Jeans)', url: '/images/jeans_2_primary_1788269863621.png' },
+  { label: 'Raw Hem Carpenter Denim (Jeans)', url: '/images/jeans_3_primary_1788270097793.png' },
+  // Cargo Pants
+  { label: 'Tactical Multi-Pocket Cargos (Cargo Pants)', url: '/images/pants_tactical_cargo.jpg' },
+  { label: 'Obsidian Washed Baggy Tech Trousers (Cargo Pants)', url: '/images/pants_black_baggy.jpg' },
+  // Formal Pants
+  { label: 'Deep Charcoal Tailored Trousers (Formal Pants)', url: '/images/formal_pants_charcoal.jpg' },
+  { label: 'Beige Stone Slim-Fit Trousers (Formal Pants)', url: '/images/formal_pants_beige.jpg' },
+  // Ethnic Wear
+  { label: 'Lucknowi Chikankari Embroidered Kurta (Ethnic Wear)', url: '/images/kurta_chikankari_ivory.jpg' },
+  { label: 'Royal Navy Blue Silk Festive Kurta (Ethnic Wear)', url: '/images/kurta_royal_navy.jpg' },
+  { label: 'Rich Maroon Ruby Silk Designer Kurta (Ethnic Wear)', url: '/images/kurta_maroon_festive.jpg' }
 ];
 
 export default function AdminPanel({ isOpen, onClose, user, onLogout, showToast, onProductsUpdated }) {
@@ -162,8 +170,14 @@ export default function AdminPanel({ isOpen, onClose, user, onLogout, showToast,
       matchCategory = p.category === 'T-Shirts' || p.category === 'Oversized T-Shirts' || p.category === 'T-Shirt';
     } else if (selectedCategory === 'Shirts') {
       matchCategory = p.category === 'Shirts' || p.category === 'Shirt';
-    } else if (selectedCategory === 'Pants') {
-      matchCategory = p.category === 'Pants' || p.category === 'Jeans' || p.category === 'Cargo Pants';
+    } else if (selectedCategory === 'Jeans') {
+      matchCategory = p.category === 'Jeans';
+    } else if (selectedCategory === 'Cargo Pants') {
+      matchCategory = p.category === 'Cargo Pants';
+    } else if (selectedCategory === 'Formal Pants') {
+      matchCategory = p.category === 'Formal Pants';
+    } else if (selectedCategory === 'Ethnic Wear') {
+      matchCategory = p.category === 'Ethnic Wear';
     } else {
       matchCategory = p.category === selectedCategory;
     }
@@ -183,7 +197,24 @@ export default function AdminPanel({ isOpen, onClose, user, onLogout, showToast,
   const categoryCounts = {
     'T-Shirts': products.filter(p => p.category === 'T-Shirts' || p.category === 'Oversized T-Shirts' || p.category === 'T-Shirt').length,
     'Shirts': products.filter(p => p.category === 'Shirts' || p.category === 'Shirt').length,
-    'Pants': products.filter(p => p.category === 'Pants' || p.category === 'Jeans' || p.category === 'Cargo Pants').length
+    'Jeans': products.filter(p => p.category === 'Jeans').length,
+    'Cargo Pants': products.filter(p => p.category === 'Cargo Pants').length,
+    'Formal Pants': products.filter(p => p.category === 'Formal Pants').length,
+    'Ethnic Wear': products.filter(p => p.category === 'Ethnic Wear').length
+  };
+
+  // Quick Inline Inventory Update (Flipkart/Amazon Seller standard)
+  const handleQuickUpdateStock = async (product, delta) => {
+    const newStock = Math.max(0, (product.stockCount || 0) + delta);
+    const updated = { ...product, stockCount: newStock, inStock: newStock > 0 };
+    setProducts(prev => prev.map(p => (p._id || p.id) === (product._id || product.id) ? updated : p));
+    try {
+      await apiClient.updateProduct(product._id || product.id, { stockCount: newStock, inStock: newStock > 0 });
+      showToast(`Updated "${product.name}" stock to ${newStock} units`);
+      onProductsUpdated?.();
+    } catch (err) {
+      console.warn('Quick stock update note:', err.message);
+    }
   };
 
   // Add / Edit Product
@@ -435,28 +466,31 @@ export default function AdminPanel({ isOpen, onClose, user, onLogout, showToast,
             </div>
 
             {/* Category Filter Pills */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
               {[
-                { name: 'All', label: 'All Categories', count: products.length, desc: 'Complete Drop' },
-                { name: 'T-Shirts', label: 'T-Shirts (240 GSM)', count: categoryCounts['T-Shirts'] || 0, desc: 'Heavyweight Street Fits' },
-                { name: 'Shirts', label: 'Shirts & Resorts', count: categoryCounts['Shirts'] || 0, desc: 'Pure Linen & Oxford' },
-                { name: 'Pants', label: 'Pants & Baggy Denim', count: categoryCounts['Pants'] || 0, desc: '14oz Denim & Cargos' }
+                { name: 'All', label: 'All Items', count: products.length, desc: 'Complete Drop' },
+                { name: 'T-Shirts', label: 'T-Shirts', count: categoryCounts['T-Shirts'] || 0, desc: '240 GSM Oversized' },
+                { name: 'Shirts', label: 'Shirts', count: categoryCounts['Shirts'] || 0, desc: 'Linen & Oxford' },
+                { name: 'Jeans', label: 'Jeans', count: categoryCounts['Jeans'] || 0, desc: '14oz Skater Denim' },
+                { name: 'Cargo Pants', label: 'Cargos', count: categoryCounts['Cargo Pants'] || 0, desc: 'Tactical Utility' },
+                { name: 'Formal Pants', label: 'Formals', count: categoryCounts['Formal Pants'] || 0, desc: 'Tailored Pleated' },
+                { name: 'Ethnic Wear', label: 'Ethnic', count: categoryCounts['Ethnic Wear'] || 0, desc: 'Chikankari & Kurtas' }
               ].map(cat => (
                 <button
                   key={cat.name}
                   onClick={() => setSelectedCategory(cat.name)}
-                  className={`p-4 rounded-2xl border text-left backdrop-blur-md transition-all duration-200 hover:scale-[1.02] ${
+                  className={`p-3.5 rounded-2xl border text-left backdrop-blur-md transition-all duration-200 hover:scale-[1.02] cursor-pointer ${
                     selectedCategory === cat.name
                       ? 'bg-purple-950/50 border-purple-500 shadow-xl shadow-purple-900/25 ring-1 ring-purple-500/50'
                       : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06]'
                   }`}
                 >
-                  <span className="text-[10px] font-black uppercase tracking-wider text-gray-400 block">
+                  <span className="text-[9px] font-black uppercase tracking-wider text-gray-400 block truncate">
                     {cat.desc}
                   </span>
-                  <div className="flex items-center justify-between mt-1.5">
-                    <span className="text-sm font-black text-white">{cat.label}</span>
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-black ${
+                  <div className="flex items-center justify-between mt-1">
+                    <span className="text-xs font-black text-white truncate">{cat.label}</span>
+                    <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
                       selectedCategory === cat.name ? 'bg-purple-500 text-white' : 'bg-white/10 text-[#C084FC]'
                     }`}>
                       {cat.count}
@@ -514,6 +548,28 @@ export default function AdminPanel({ isOpen, onClose, user, onLogout, showToast,
                       <p className="text-[11px] text-gray-400 line-clamp-2 mt-1 leading-relaxed">
                         {product.description}
                       </p>
+                    </div>
+
+                    {/* Quick Inventory Stock Adjuster (Flipkart/Amazon Seller Tool) */}
+                    <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 text-xs">
+                      <span className="text-[10px] text-gray-400 font-bold">Quick Stock:</span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => handleQuickUpdateStock(product, -1)}
+                          className="w-5 h-5 rounded-md bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs font-bold text-white cursor-pointer"
+                          title="Decrease 1"
+                        >
+                          -
+                        </button>
+                        <span className="font-black text-xs px-1 text-purple-300">{product.stockCount !== undefined ? product.stockCount : 30}</span>
+                        <button
+                          onClick={() => handleQuickUpdateStock(product, +5)}
+                          className="w-5 h-5 rounded-md bg-purple-600/40 hover:bg-purple-600 flex items-center justify-center text-xs font-bold text-white cursor-pointer"
+                          title="Add 5 units"
+                        >
+                          +
+                        </button>
+                      </div>
                     </div>
 
                     <div className="flex items-center justify-between pt-2 border-t border-white/10">
@@ -840,7 +896,10 @@ export default function AdminPanel({ isOpen, onClose, user, onLogout, showToast,
                   >
                     <option value="T-Shirts">T-Shirts</option>
                     <option value="Shirts">Shirts</option>
-                    <option value="Pants">Pants</option>
+                    <option value="Jeans">Jeans</option>
+                    <option value="Cargo Pants">Cargo Pants</option>
+                    <option value="Formal Pants">Formal Pants</option>
+                    <option value="Ethnic Wear">Ethnic Wear</option>
                     <option value="Accessories">Accessories</option>
                   </select>
                 </div>

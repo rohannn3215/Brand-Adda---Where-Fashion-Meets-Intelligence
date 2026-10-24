@@ -80,14 +80,19 @@ export async function initMediaPipePose() {
  * @param {Array} landmarks 33 MediaPipe pose landmarks
  * @param {number} userHeightCm User provided height in cm (default 175)
  * @param {string} fitPreference 'Oversized' | 'Regular' | 'Slim'
+ * @param {string} genderProfile 'unisex' | 'mens' | 'womens'
  */
-export function calculateFitFromLandmarks(landmarks, userHeightCm = 175, fitPreference = 'Oversized') {
+export function calculateFitFromLandmarks(landmarks, userHeightCm = 175, fitPreference = 'Oversized', genderProfile = 'unisex') {
   if (!landmarks || landmarks.length < 25) {
     return {
       trackingAccuracy: 0,
       shoulderSpanCm: 44,
+      hipSpanCm: 34,
       torsoLengthCm: 48,
-      recommendedSize: 'L',
+      chestInches: 38.5,
+      waistInches: 31.5,
+      bodyType: 'Balanced Regular Build',
+      recommendedSize: 'M',
       drapeFactor: 'Oversized 2-inch drop',
       confidence: 'Calibrating...'
     };
@@ -115,24 +120,86 @@ export function calculateFitFromLandmarks(landmarks, userHeightCm = 175, fitPref
   const estimatedTorsoCm = Math.round(userHeightCm * 0.285);
   const pxPerCm = torsoHeightNorm > 0.05 ? (torsoHeightNorm / estimatedTorsoCm) : 0.005;
   const shoulderSpanCm = Math.round(shoulderDistNorm / pxPerCm);
+  const hipSpanCm = Math.round(hipDistNorm / pxPerCm);
 
-  // Size prediction formula grounded in Brand Adda's Nashik atelier drop patterns
-  let recommendedSize = 'L';
-  if (shoulderSpanCm < 41 || userHeightCm < 168) {
-    recommendedSize = fitPreference === 'Oversized' ? 'M' : 'S';
-  } else if (shoulderSpanCm <= 47 || userHeightCm <= 180) {
-    recommendedSize = fitPreference === 'Oversized' ? 'L' : 'M';
-  } else if (shoulderSpanCm <= 52 || userHeightCm <= 188) {
-    recommendedSize = fitPreference === 'Oversized' ? 'XL' : 'L';
+  // Body fullness and silhouette detection
+  // Fuller bodies / women / mothers have higher hip-to-shoulder ratio and fuller midsections
+  const hipShoulderRatio = shoulderSpanCm > 0 ? (hipSpanCm / shoulderSpanCm) : 1.0;
+  
+  let depthFactor = 0.65;
+  let effectiveBreadthCm = shoulderSpanCm;
+  let bodyType = 'Athletic V-Taper Build';
+
+  if (hipShoulderRatio >= 0.98 || (userHeightCm < 165 && hipSpanCm >= 39)) {
+    depthFactor = 0.78;
+    effectiveBreadthCm = Math.max(shoulderSpanCm * 0.92, hipSpanCm * 1.04);
+    bodyType = 'Fuller Silhouette / Curvy Frame';
+  } else if (hipShoulderRatio >= 0.85) {
+    depthFactor = 0.70;
+    effectiveBreadthCm = Math.max(shoulderSpanCm * 0.95, hipSpanCm * 0.98);
+    bodyType = 'Balanced Regular Build';
   } else {
-    recommendedSize = fitPreference === 'Oversized' ? 'XXL' : 'XL';
+    depthFactor = 0.64;
+    effectiveBreadthCm = shoulderSpanCm;
+    bodyType = 'Athletic V-Taper Build';
+  }
+
+  // Realistic chest/bust and waist circumferences
+  const estChestCm = effectiveBreadthCm * (1.0 + depthFactor) * 1.34;
+  const chestInches = Math.round((estChestCm / 2.54) * 10) / 10;
+
+  const estWaistCm = hipSpanCm * (0.95 + depthFactor * 0.5) * 1.58;
+  const waistInches = Math.round((estWaistCm / 2.54) * 10) / 10;
+
+  // Multi-tier pattern sizing decision (calibrated for Indian Streetwear sizing)
+  let baseSize = 'M';
+  if (genderProfile === 'womens') {
+    if (chestInches >= 43.5 || waistInches >= 38.5) {
+      baseSize = 'XXL';
+    } else if (chestInches >= 40.5 || waistInches >= 35.5) {
+      baseSize = 'XL';
+    } else if (chestInches >= 38.0 || waistInches >= 32.5) {
+      baseSize = 'L';
+    } else if (chestInches >= 35.0 || waistInches >= 28.5) {
+      baseSize = 'M';
+    } else {
+      baseSize = 'S';
+    }
+  } else {
+    // Men / Unisex Cut
+    if (chestInches >= 45.5 || waistInches >= 40.5) {
+      baseSize = 'XXL';
+    } else if (chestInches >= 42.5 || waistInches >= 36.8) {
+      baseSize = 'XL';
+    } else if (chestInches >= 39.8 || waistInches >= 33.5) {
+      baseSize = 'L';
+    } else if (chestInches >= 36.5 || waistInches >= 29.5) {
+      baseSize = 'M';
+    } else {
+      baseSize = 'S';
+    }
+  }
+
+  // Fit Preference shift
+  let finalRecommendedSize = baseSize;
+  const sizeOrder = ['S', 'M', 'L', 'XL', 'XXL'];
+  const curIdx = sizeOrder.indexOf(baseSize);
+
+  if (fitPreference === 'Oversized' && curIdx < sizeOrder.length - 1) {
+    finalRecommendedSize = sizeOrder[curIdx + 1];
+  } else if (fitPreference === 'Slim' && curIdx > 0) {
+    finalRecommendedSize = sizeOrder[curIdx - 1];
   }
 
   return {
     trackingAccuracy,
-    shoulderSpanCm: Math.max(38, Math.min(56, shoulderSpanCm)),
+    shoulderSpanCm: Math.max(34, Math.min(56, shoulderSpanCm)),
+    hipSpanCm: Math.max(28, Math.min(56, hipSpanCm)),
     torsoLengthCm: estimatedTorsoCm,
-    recommendedSize,
+    chestInches,
+    waistInches,
+    bodyType,
+    recommendedSize: finalRecommendedSize,
     drapeFactor: fitPreference === 'Oversized' ? '+2.2" Drop Shoulder' : fitPreference === 'Slim' ? 'Tailored Fit' : 'Relaxed Standard',
     confidence: `${trackingAccuracy}% Accurate Track`
   };
@@ -275,38 +342,41 @@ export function drawGarmentOnBody(ctx, garmentImage, landmarks, category, width,
 
   } else {
     // -------------------------------------------------------------
-    // BOTTOM GARMENT OVERLAY (Pants / 14oz Denim / Cargos)
+    // BOTTOM GARMENT OVERLAY (Pants / Jeans / Cargos / Formal)
     // -------------------------------------------------------------
     const midHipX = (leftHip.x + rightHip.x) / 2;
     const midHipY = (leftHip.y + rightHip.y) / 2;
-    const hipDist = Math.hypot(rightHip.x - leftHip.x, rightHip.y - leftHip.y);
+    const hipDist = Math.hypot((rightHip.x - leftHip.x) * width, (rightHip.y - leftHip.y) * height);
 
     const leftAnkle = landmarks[27];
     const rightAnkle = landmarks[28];
     const leftKnee = landmarks[25];
     const rightKnee = landmarks[26];
 
-    let legLengthNorm = 0.52;
+    let midAnkleY = midHipY + 0.48;
     if (leftAnkle && rightAnkle && leftAnkle.visibility > 0.25 && rightAnkle.visibility > 0.25) {
-      const midAnkleY = (leftAnkle.y + rightAnkle.y) / 2;
-      legLengthNorm = Math.max(0.35, midAnkleY - midHipY);
+      midAnkleY = (leftAnkle.y + rightAnkle.y) / 2;
     } else if (leftKnee && rightKnee && leftKnee.visibility > 0.25 && rightKnee.visibility > 0.25) {
       const midKneeY = (leftKnee.y + rightKnee.y) / 2;
-      legLengthNorm = (midKneeY - midHipY) * 1.88;
+      midAnkleY = midHipY + (midKneeY - midHipY) * 1.88;
     }
 
-    const angle = Math.atan2(rightHip.y - leftHip.y, rightHip.x - leftHip.x);
+    const angle = Math.atan2((rightHip.y - leftHip.y) * height, (rightHip.x - leftHip.x) * width);
 
     // 3D Yaw for hips
     const hipZDiff = (rightHip.z || 0) - (leftHip.z || 0);
     const yawScaleX = Math.max(0.8, Math.min(1.0, 1 - Math.abs(hipZDiff) * 0.35));
 
-    const garmentW = hipDist * width * 1.95 * scale;
-    const garmentH = Math.max(legLengthNorm * height * 1.05 * scale, garmentW * imgAspect);
-
-    // Waistband sits right at the hips/iliac crest
+    // Waistband sits right at the natural waistband / iliac crest
     const anchorX = midHipX * width;
     const anchorY = (midHipY - 0.02) * height;
+
+    // Full-length pants drape all the way from the waistband down to ankles/shoes
+    const legSpanPx = Math.max(0.44 * height, (midAnkleY * height - anchorY) * 1.05 * scale);
+    const garmentH = legSpanPx;
+
+    // Waistband width matches hips with tailored ease, avoiding oversized wing bulges
+    const garmentW = hipDist * 1.25 * scale;
 
     ctx.translate(anchorX, anchorY);
     ctx.rotate(angle);

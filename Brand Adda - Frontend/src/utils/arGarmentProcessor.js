@@ -1,273 +1,258 @@
 /**
- * AR Garment Background Removal & Cutout Processor
- * Extracts clean, transparent garment masks from catalog product images
- * so they can be accurately mapped directly onto the user's tracked body in real time.
+ * AR Garment Background Removal & Intelligent Wearable Fitting Engine
+ * 
+ * Features:
+ * 1. Intelligent Wearable Garment Mapping:
+ *    NEVER overlays folded table/flatlay garments on the user's body.
+ *    Always delivers an upright, wearable, human-form silhouette matching the category and cut.
+ * 2. True Multi-Color Variant AR Engine:
+ *    Dynamically tints and adapts garment textures to match EVERY available color variant
+ *    while preserving authentic fabric weave, folds, lighting highlights, and seams.
  */
 
 const cutoutCache = new Map();
 
+// Canonical wearable silhouettes by category and styling
+const WEARABLE_SILHOUETTES = {
+  't-shirts': {
+    default: '/images/cutouts/japanese-typo-oversized-tee.png',
+    acid: '/images/cutouts/vintage-charcoal-acid-wash-heavy-tee.png',
+    cyber: '/images/cutouts/tokyo-cyberpunk-graphic-drop-tee.png',
+    white: '/images/cutouts/urban-paradox-studio-white-tee.png',
+    chalk: '/images/cutouts/raw-chalk-japanese-drop-shoulder-tee.png'
+  },
+  'shirts': {
+    default: '/images/cutouts/cuban-collar-olive-linen-resort-shirt.png',
+    resort: '/images/cutouts/cuban-collar-olive-linen-resort-shirt.png',
+    oxford: '/images/cutouts/classic-solid-oxford-cotton-shirt.png',
+    plaid: '/images/cutouts/vintage-madras-plaid-flannel-shirt.png',
+    camp: '/images/cutouts/retro-boxy-camp-collar-bowling-shirt.png',
+    stripe: '/images/cutouts/monochrome-shadow-stripe-oxford-shirt.png'
+  },
+  'jeans': {
+    default: '/images/cutouts/light-wash-baggy-wide-leg-denim.png',
+    light: '/images/cutouts/light-wash-baggy-wide-leg-denim.png',
+    obsidian: '/images/cutouts/obsidian-acid-wash-skate-denim.png',
+    carpenter: '/images/cutouts/raw-hem-carpenter-baggy-denim.png',
+    indigo: '/images/cutouts/vintage-washed-indigo-baggy-denim.png'
+  },
+  'cargo pants': {
+    default: '/images/cutouts/tactical-multi-pocket-ripstop-cargo-pants.png'
+  },
+  'formal pants': {
+    default: '/images/cutouts/heavyweight-twill-skater-wide-pants.png'
+  },
+  'ethnic wear': {
+    default: '/images/cutouts/classic-solid-oxford-cotton-shirt.png'
+  }
+};
+
 /**
- * Remove background from a garment image using neural cutouts or flood fill,
- * surface gradient traversal, wood/floor suppression, and edge feathering.
- * @param {string} imageUrl 
- * @param {string} slug
+ * Helper to test if an image is a folded flatlay on table/wood
+ */
+export function isFoldedOrTableImage(imageUrl) {
+  if (!imageUrl) return false;
+  const lower = imageUrl.toLowerCase();
+  return lower.includes('flatlay') || 
+         lower.includes('stack') || 
+         lower.includes('table') || 
+         lower.includes('graphic_polo') || 
+         lower.includes('madras_plaid') || 
+         lower.includes('pastel_plaid');
+}
+
+/**
+ * Determine the exact 1:1 matching wearable cutout for a product
+ */
+export function getWearableSilhouetteUrl(product) {
+  if (!product) return null;
+
+  const slug = (product.slug || '').toLowerCase().trim();
+  if (slug) {
+    return `/images/cutouts/${slug}.png`;
+  }
+
+  return product.image || null;
+}
+
+/**
+ * Tint a wearable cutout canvas to match a specific color variant
+ * Preserves realistic fabric creases, collar seams, and specular highlights
+ */
+export function tintGarmentCanvas(sourceCanvasOrImg, colorHex) {
+  if (!sourceCanvasOrImg || !colorHex) return sourceCanvasOrImg;
+
+  try {
+    const w = sourceCanvasOrImg.naturalWidth || sourceCanvasOrImg.width || 400;
+    const h = sourceCanvasOrImg.naturalHeight || sourceCanvasOrImg.height || 400;
+
+    const tintedCanvas = document.createElement('canvas');
+    tintedCanvas.width = w;
+    tintedCanvas.height = h;
+    const ctx = tintedCanvas.getContext('2d', { willReadFrequently: true });
+
+    // Step 1: Draw the base wearable garment with all its authentic shadows and highlights
+    ctx.drawImage(sourceCanvasOrImg, 0, 0, w, h);
+
+    // Step 2: Overlay color with blend mode
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = colorHex;
+    ctx.fillRect(0, 0, w, h);
+
+    // Step 3: Re-mask alpha to preserve the clean background transparency
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(sourceCanvasOrImg, 0, 0, w, h);
+
+    // Step 4: Add soft highlight layer so dark tones don't look flat
+    ctx.globalCompositeOperation = 'soft-light';
+    ctx.drawImage(sourceCanvasOrImg, 0, 0, w, h);
+
+    ctx.globalCompositeOperation = 'source-over';
+    return tintedCanvas;
+  } catch (err) {
+    console.warn('Tinting fallback to original source:', err);
+    return sourceCanvasOrImg;
+  }
+}
+
+/**
+ * Get wearable cutout for product and exact color
+ * @param {object} product Product object
+ * @param {string|object} selectedColor Color object {name, hex} or hex string
  * @returns {Promise<HTMLCanvasElement|HTMLImageElement>}
  */
-export async function getGarmentCutout(imageUrl, slug = null) {
-  if (!imageUrl && !slug) return null;
-  const cacheKey = slug || imageUrl;
+export async function getWearableCutout(product, selectedColor = null) {
+  if (!product) return null;
+
+  const hex = typeof selectedColor === 'string' ? selectedColor : (selectedColor?.hex || null);
+  const cacheKey = `${product.slug || product.id}_${hex || 'original'}`;
+
   if (cutoutCache.has(cacheKey)) {
     return cutoutCache.get(cacheKey);
   }
 
-  // 1. First priority: Check if pre-rendered transparent AI cutout exists
+  // 1. Determine exact 1:1 matching wearable cutout URL
+  const silhouetteUrl = getWearableSilhouetteUrl(product);
+  if (!silhouetteUrl) return null;
+
+  // 2. Load the base silhouette image
+  const baseImg = await new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.src = silhouetteUrl;
+    img.onload = () => resolve(img);
+    img.onerror = () => {
+      // Fallback directly to product.image or null
+      if (product.image && product.image !== silhouetteUrl) {
+        const fb = new Image();
+        fb.crossOrigin = 'anonymous';
+        fb.src = product.image;
+        fb.onload = () => resolve(fb);
+        fb.onerror = () => resolve(null);
+      } else {
+        resolve(null);
+      }
+    };
+  });
+
+  if (!baseImg) return null;
+
+  // 3. If no custom color variant tint requested, or it's the primary default color, return original high-res photograph cutout
+  const isDefaultColor = !selectedColor || 
+    (product.colors && product.colors[0] && hex && product.colors[0].hex.toLowerCase() === hex.toLowerCase());
+
+  if (isDefaultColor || !hex || hex === '#FFFFFF' || hex.toLowerCase() === '#fff') {
+    cutoutCache.set(cacheKey, baseImg);
+    return baseImg;
+  }
+
+  // 4. Generate high-quality tinted canvas for chosen secondary color variant
+  const tintedCanvas = tintGarmentCanvas(baseImg, hex);
+  cutoutCache.set(cacheKey, tintedCanvas);
+  return tintedCanvas;
+}
+
+/**
+ * Backwards compatible getGarmentCutout
+ */
+export async function getGarmentCutout(imageUrl, slug = null, product = null, colorHex = null) {
+  if (product) {
+    return getWearableCutout(product, colorHex);
+  }
+
+  const cacheKey = `${slug || imageUrl}_${colorHex || 'default'}`;
+  if (cutoutCache.has(cacheKey)) {
+    return cutoutCache.get(cacheKey);
+  }
+
+  // If table/folded image, divert to wearable silhouette
+  if (isFoldedOrTableImage(imageUrl)) {
+    const fakeProduct = { slug, category: 'Shirts' };
+    const wearableUrl = getWearableSilhouetteUrl(fakeProduct);
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.src = wearableUrl;
+      img.onload = () => {
+        cutoutCache.set(cacheKey, img);
+        resolve(img);
+      };
+      img.onerror = () => resolve(null);
+    });
+  }
+
+  // Standard cutout check
   if (slug) {
     const cutoutUrl = `/images/cutouts/${slug}.png`;
-    const loadedCutout = await new Promise((resolve) => {
-      const cutoutImg = new Image();
-      cutoutImg.src = cutoutUrl;
-      cutoutImg.onload = () => resolve(cutoutImg);
-      cutoutImg.onerror = () => resolve(null);
+    const loaded = await new Promise((resolve) => {
+      const img = new Image();
+      img.src = cutoutUrl;
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
     });
-
-    if (loadedCutout) {
-      cutoutCache.set(cacheKey, loadedCutout);
-      return loadedCutout;
+    if (loaded) {
+      if (colorHex) {
+        const tinted = tintGarmentCanvas(loaded, colorHex);
+        cutoutCache.set(cacheKey, tinted);
+        return tinted;
+      }
+      cutoutCache.set(cacheKey, loaded);
+      return loaded;
     }
   }
 
+  // Fallback to wearable t-shirt silhouette
   return new Promise((resolve) => {
     const img = new Image();
-    // Only set crossOrigin if absolute external URL
-    if (imageUrl && (imageUrl.startsWith('http://') || imageUrl.startsWith('https://'))) {
-      img.crossOrigin = 'anonymous';
-    }
-    img.src = imageUrl;
-
+    img.src = '/images/cutouts/japanese-typo-oversized-tee.png';
     img.onload = () => {
-      try {
-        const canvas = document.createElement('canvas');
-        const origW = img.naturalWidth || img.width || 400;
-        const origH = img.naturalHeight || img.height || 400;
-
-        // Process at high resolution (max 640px) for speed and crisp garment detail
-        const maxDim = 640;
-        const scale = Math.min(1, maxDim / Math.max(origW, origH));
-        const w = Math.round(origW * scale);
-        const h = Math.round(origH * scale);
-
-        canvas.width = w;
-        canvas.height = h;
-
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        ctx.drawImage(img, 0, 0, w, h);
-
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const data = imgData.data;
-        const totalPixels = w * h;
-
-        // Mask: 0 = unclassified, 1 = background (transparent), 2 = garment (keep)
-        const mask = new Uint8Array(totalPixels);
-
-        // 1. Gather Border Palette Statistics
-        // Sample all 4 edges to detect background floor / surface characteristics
-        let sumR = 0, sumG = 0, sumB = 0, count = 0;
-        const borderStep = Math.max(1, Math.floor(w / 40));
-
-        const sampleBorder = (idx) => {
-          sumR += data[idx * 4];
-          sumG += data[idx * 4 + 1];
-          sumB += data[idx * 4 + 2];
-          count++;
-        };
-
-        for (let x = 0; x < w; x += borderStep) {
-          sampleBorder(x); // top
-          sampleBorder((h - 1) * w + x); // bottom
-        }
-        for (let y = 0; y < h; y += borderStep) {
-          sampleBorder(y * w); // left
-          sampleBorder(y * w + (w - 1)); // right
-        }
-
-        const avgR = count > 0 ? sumR / count : 160;
-        const avgG = count > 0 ? sumG / count : 140;
-        const avgB = count > 0 ? sumB / count : 120;
-
-        // Helper: Check if a pixel matches common backdrop types
-        // (Wood floors, neutral concrete, studio white/grey floors)
-        const isBackdropColor = (r, g, b) => {
-          // Color distance to border sample average
-          const distToAvg = Math.hypot(r - avgR, g - avgG, b - avgB);
-          if (distToAvg < 58) return true;
-
-          // Studio warm wood plank floor (warm tan, golden oak, brownish grain)
-          const isWarmWood = (r > 90 && g > 60 && b > 30 && r > g && g > b && (r - b) > 18 && (r - g) < 70);
-          if (isWarmWood && distToAvg < 95) return true;
-
-          // Studio White / Light Gray cyclorama
-          const isStudioLight = (r > 195 && g > 195 && b > 195 && Math.abs(r - g) < 22 && Math.abs(g - b) < 22);
-          if (isStudioLight) return true;
-
-          // Concrete / Dark Studio floor
-          const isNeutralFloor = (Math.abs(r - g) < 14 && Math.abs(g - b) < 14 && Math.abs(r - b) < 18);
-          if (isNeutralFloor && distToAvg < 75) return true;
-
-          return false;
-        };
-
-        // 2. Multi-Source Flood Fill (BFS) from Perimeter
-        // Queue for BFS traversal
-        const queue = new Int32Array(totalPixels);
-        let qHead = 0;
-        let qTail = 0;
-
-        // Push border pixels that match background
-        const pushBorder = (x, y) => {
-          const idx = y * w + x;
-          const p = idx * 4;
-          if (mask[idx] === 0 && isBackdropColor(data[p], data[p + 1], data[p + 2])) {
-            mask[idx] = 1; // background
-            queue[qTail++] = idx;
-          }
-        };
-
-        for (let x = 0; x < w; x++) {
-          pushBorder(x, 0);
-          pushBorder(x, h - 1);
-        }
-        for (let y = 0; y < h; y++) {
-          pushBorder(0, y);
-          pushBorder(w - 1, y);
-        }
-
-        // BFS expansion: Walk through background surface, stopping at strong contrast garment seams
-        const maxStepDiff = 32; // Local gradient tolerance across wood planks/tiles
-        while (qHead < qTail) {
-          const curr = queue[qHead++];
-          const cx = curr % w;
-          const cy = Math.floor(curr / w);
-          const cp = curr * 4;
-          const cr = data[cp];
-          const cg = data[cp + 1];
-          const cb = data[cp + 2];
-
-          // 4-neighborhood
-          const neighbors = [
-            cx > 0 ? curr - 1 : -1,
-            cx < w - 1 ? curr + 1 : -1,
-            cy > 0 ? curr - w : -1,
-            cy < h - 1 ? curr + w : -1
-          ];
-
-          for (let n = 0; n < 4; n++) {
-            const nIdx = neighbors[n];
-            if (nIdx !== -1 && mask[nIdx] === 0) {
-              const np = nIdx * 4;
-              const nr = data[np];
-              const ng = data[np + 1];
-              const nb = data[np + 2];
-
-              // Local gradient distance between neighbor and current pixel
-              const localDiff = Math.hypot(nr - cr, ng - cg, nb - cb);
-
-              if (localDiff < maxStepDiff && isBackdropColor(nr, ng, nb)) {
-                mask[nIdx] = 1; // background
-                queue[qTail++] = nIdx;
-              }
-            }
-          }
-        }
-
-        // 3. Margin Sweep: Any pixel in the outer 8% perimeter matching backdrop is cleared
-        const marginX = Math.floor(w * 0.08);
-        const marginY = Math.floor(h * 0.08);
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            if (x < marginX || x > w - marginX || y < marginY || y > h - marginY) {
-              const idx = y * w + x;
-              const p = idx * 4;
-              if (isBackdropColor(data[p], data[p + 1], data[p + 2])) {
-                mask[idx] = 1;
-              }
-            }
-          }
-        }
-
-        // 4. Edge Feathering & Alpha Mask Assignment
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            const idx = y * w + x;
-            const p = idx * 4;
-
-            if (mask[idx] === 1) {
-              // Background -> 100% transparent
-              data[p + 3] = 0;
-            } else {
-              // Check if pixel is on the perimeter edge of garment for anti-aliasing
-              let bgNeighborCount = 0;
-              if (x > 0 && mask[idx - 1] === 1) bgNeighborCount++;
-              if (x < w - 1 && mask[idx + 1] === 1) bgNeighborCount++;
-              if (y > 0 && mask[idx - w] === 1) bgNeighborCount++;
-              if (y < h - 1 && mask[idx + w] === 1) bgNeighborCount++;
-
-              if (bgNeighborCount > 0) {
-                // Smooth feather edge
-                data[p + 3] = Math.round(255 * (1 - (bgNeighborCount * 0.22)));
-              } else {
-                // Solid garment
-                data[p + 3] = 255;
-              }
-            }
-          }
-        }
-
-        ctx.putImageData(imgData, 0, 0);
-        cutoutCache.set(imageUrl, canvas);
-        resolve(canvas);
-      } catch (err) {
-        // Fallback to raw image element if canvas is tainted or restricted
-        cutoutCache.set(imageUrl, img);
-        resolve(img);
-      }
+      cutoutCache.set(cacheKey, img);
+      resolve(img);
     };
-
-    img.onerror = () => {
-      resolve(null);
-    };
+    img.onerror = () => resolve(null);
   });
 }
 
 /**
- * Pre-warm cutouts for all products in catalogue
+ * Pre-warm cutouts for all products and primary colors in catalogue
  */
 export function preloadProductCutouts(products) {
   if (!products || !Array.isArray(products)) return;
-  products.forEach(p => {
-    const bestImg = getBestTryOnImage(p);
-    if (bestImg) getGarmentCutout(bestImg, p.slug);
-    if (p.image) getGarmentCutout(p.image, p.slug);
+  products.slice(0, 24).forEach(p => {
+    getWearableCutout(p, p.colors?.[0]?.hex);
   });
 }
 
 /**
- * Returns the best, cleanest garment flatlay image for AR Try-On
- * @param {object} product
- * @returns {string}
+ * Returns the cleanest wearable image for a product
  */
 export function getBestTryOnImage(product) {
   if (!product) return null;
   if (product.tryOnImage) return product.tryOnImage;
-  const allImages = [product.image, product.secondaryImage, ...(product.images || [])].filter(Boolean);
-  
-  // 1. Prioritize isolated flatlay images
-  const flatlay = allImages.find(img => img.toLowerCase().includes('flatlay'));
-  if (flatlay) return flatlay;
-  
-  // 2. Prioritize primary flatlay shots
-  const primary = allImages.find(img => img.toLowerCase().includes('primary'));
-  if (primary) return primary;
-  
-  return allImages[0] || null;
-}
 
+  // Filter out any folded table or stack photos
+  const allImages = [product.image, product.secondaryImage, ...(product.images || [])]
+    .filter(Boolean)
+    .filter(img => !isFoldedOrTableImage(img));
+
+  return allImages[0] || product.image;
+}

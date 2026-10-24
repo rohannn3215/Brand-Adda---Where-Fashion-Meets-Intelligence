@@ -16,10 +16,10 @@ const productSchema = new mongoose.Schema({
     trim: true,
     index: true
   },
-  category: {
+    category: {
     type: String,
     required: [true, 'Please specify category'],
-    enum: ['T-Shirts', 'Oversized T-Shirts', 'Shirts', 'Pants', 'Jeans', 'Cargo Pants', 'Accessories'],
+    enum: ['T-Shirts', 'Oversized T-Shirts', 'Shirts', 'Pants', 'Jeans', 'Cargo Pants', 'Formal Pants', 'Ethnic Wear', 'Kurtas', 'Accessories'],
     index: true
   },
   price: {

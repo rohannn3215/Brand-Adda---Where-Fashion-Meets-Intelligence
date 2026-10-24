@@ -6,7 +6,7 @@ export const AI_PRESET_CHIPS = [
   { label: "Summer shirts", prompt: "Lightweight summer resort shirt" }
 ];
 
-export const AI_OUTFIT_RESPONSES = {
+export const AI_OUTFIT_RESPONSES =  {
   college: {
     title: "Recommended Outfit",
     tag: "College Party • Casual Edge",
@@ -16,7 +16,7 @@ export const AI_OUTFIT_RESPONSES = {
         name: "USPA Typographic Polo Tee",
         price: 699,
         image: "/images/graphic_polo_flatlay.png",
-        size: "M"
+        size: "M"   
       },
       {
         id: "ai-item-2",

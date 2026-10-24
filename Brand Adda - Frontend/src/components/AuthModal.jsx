@@ -10,12 +10,13 @@ import {
   Eye, 
   EyeOff, 
   ArrowLeft,
-  Phone
+  Phone,
+  AlertCircle
 } from 'lucide-react';
 import mascotBg from '../assets/mascot bg.png';
 import { apiClient } from '../api/apiClient';
 
-export default function AuthModal({ isOpen, onClose, onAuthSuccess, showToast }) {
+export default function AuthModal({ isOpen, onClose, onAuthSuccess, showToast, authNotice = '' }) {
   const [mode, setMode] = useState('signin'); // 'signin' or 'signup'
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -91,7 +92,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, showToast })
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-xl animate-fadeIn">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-xl animate-fadeIn">
       
       {/* Background ambient bokeh glow */}
       <div className="absolute w-96 h-96 bg-purple-600/20 rounded-full blur-3xl pointer-events-none -top-20 -left-20" />
@@ -112,7 +113,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, showToast })
           {/* Top Left: BACK BUTTON */}
           <button 
             onClick={onClose}
-            className="absolute top-4 left-4 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold transition-all hover:scale-105"
+            className="absolute top-4 left-4 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold transition-all hover:scale-105 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-[#C084FC]" />
             <span>Back</span>
@@ -121,7 +122,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, showToast })
           {/* Top Right: Close Button */}
           <button 
             onClick={onClose}
-            className="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center transition-all hover:scale-105"
+            className="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center transition-all hover:scale-105 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -140,7 +141,18 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, showToast })
         </div>
 
         {/* Inner Content */}
-        <div className="p-6 sm:p-7 space-y-5">
+        <div className="p-6 sm:p-7 space-y-4">
+
+          {/* Explicit Notice when user tried Cart/Wishlist without login */}
+          {authNotice && (
+            <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-200 text-xs flex items-start gap-2.5 animate-fadeIn">
+              <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <span className="font-black text-amber-300 block">Sign In Required</span>
+                <p className="leading-snug text-amber-200/90">{authNotice}</p>
+              </div>
+            </div>
+          )}
           
           {/* Mode Tabs with Smooth Transition */}
           <div className="grid grid-cols-2 p-1 bg-white/[0.06] rounded-xl border border-white/10">
